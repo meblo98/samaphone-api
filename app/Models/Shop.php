@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\ShopFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
+
+#[Fillable(['name', 'address', 'timezone', 'currency'])]
+class Shop extends Model
+{
+    /** @use HasFactory<ShopFactory> */
+    use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $shop): void {
+            $shop->public_id ??= (string) Str::uuid();
+        });
+    }
+
+    /** @return BelongsTo<Tenant, $this> */
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    /** @return BelongsToMany<User, $this> */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)
+            ->withPivot(['invited_by', 'is_active', 'joined_at'])
+            ->withTimestamps();
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+        ];
+    }
+}
