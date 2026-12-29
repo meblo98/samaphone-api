@@ -31,6 +31,12 @@ class Tenant extends Model
         return $this->hasMany(Shop::class);
     }
 
+    /** @return HasMany<Customer, $this> */
+    public function customers(): HasMany
+    {
+        return $this->hasMany(Customer::class);
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {

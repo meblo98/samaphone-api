@@ -18,3 +18,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout des routes de session SPA Sanctum pour inscription, connexion, déconnexion et profil courant.
 - Ajout de l’UUID public utilisateur, de la normalisation email et de limites de débit pour l’authentification.
 - Ajout des tests des sessions, erreurs génériques, hachage des mots de passe, memberships et permissions.
+
+## Clients
+
+- Ajout des fiches client partagées entre boutiques d’un même tenant.
+- Ajout de la recherche, des filtres et de la modification protégés par permissions de boutique.
+- Ajout des tests d’isolation inter-tenant, de partage inter-boutique et de contrôle des permissions.

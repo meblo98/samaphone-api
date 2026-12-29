@@ -7,7 +7,7 @@
 - Réalisé : dépôt Git indépendant, branches `main`, `develop`, `feature/project-configuration`; `.env` ignoré par Git.
 - Vérification réelle : `vendor/bin/pest --compact` et `php artisan test --compact` passent (3 tests, 4 assertions); Pint passe; Larastan passe avec `--debug` (0 erreur, le worker parallèle ne peut pas ouvrir de socket dans le bac à sable); `composer audit` ne relève aucun avis; `docker compose config --quiet` passe.
 - Limite vérifiée : le daemon Docker répond `permission denied` sur `/var/run/docker.sock`, donc aucune image/service n’a été lancée. Le frontend n’a pas encore de lockfile à cause du registre npm inaccessible.
-- À faire : implémentation multi-tenant et auth, migrations métier, schéma OpenAPI, installation frontend et démarrage Docker réel.
+- À faire : autres migrations métier, schéma OpenAPI, installation frontend et démarrage Docker réel.
 
 ## Phase 1 — fondations de sécurité (en cours)
 
@@ -17,8 +17,16 @@
 - Tests d’isolation : sélection tenant par membership, absence d’accès inter-tenant, liste filtrée, création autorisée/refusée et rôle manquant dans une autre boutique.
 - Réalisé sur `feature/authentication` : inscription atomique du propriétaire, du tenant et de la boutique initiale; connexion/logout Sanctum stateful; ressource `/auth/me`; UUID public utilisateur; normalisation email; mot de passe confirmé, long et avec lettres/chiffres; limites de débit login et inscription.
 - Vérification réelle auth : `php artisan test --compact` passe (17 tests, 56 assertions); `vendor/bin/pint --dirty --format agent` passe; `vendor/bin/phpstan analyse --debug --no-progress` passe (0 erreur).
-- À faire : journal d’audit, tests du rôle super administrateur SaaS, revue complète de la matrice de permissions et opérations d’invitation employés. La fonctionnalité d’auth backend reste à intégrer dans `develop` après validation finale et commit.
+- Intégrée dans `develop` par le commit `ab37e79` (branche conservée `feature/authentication`).
+- À faire : journal d’audit, tests du rôle super administrateur SaaS, revue complète de la matrice de permissions et opérations d’invitation employés.
 
-## Phases 2 à 5
+## Phase 2 — gestion commerciale (en cours)
 
-À commencer après la clôture de la fondation de sécurité. Aucune fonctionnalité commerciale n’est implémentée.
+- Réalisé sur `feature/customer-management` : fiches client partagées dans le tenant, types particulier/revendeur, recherche, filtres, activation/désactivation et lecture/modification protégées par permission shop.
+- Vérification ciblée : `php artisan test --compact tests/Feature/CustomerManagementTest.php` passe (6 tests, 29 assertions). Suite complète : 23 tests, 85 assertions; Pint passe; Larastan passe (0 erreur).
+- Tests couvrent le partage entre deux boutiques, l’isolation tenant, l’ignorance d’un `tenant_id` fourni, les droits caissier et les validations.
+- À faire : fournisseurs, catalogue, appareils et IMEI, stock, achats et transactions.
+
+## Phases 3 à 5
+
+Les phases 3 à 5 restent à commencer. Le CRUD client est la première fonctionnalité commerciale; achats, ventes, échanges, paiements, reçus et tableau de bord restent à implémenter.

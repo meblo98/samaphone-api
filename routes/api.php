@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\ShopController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,5 +28,12 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/shops/{shop}', [ShopController::class, 'show'])
             ->middleware('shop')
             ->name('api.v1.shops.show');
+
+        Route::middleware('shop')->prefix('/shops/{shop}/customers')->name('api.v1.shops.customers.')->group(function (): void {
+            Route::get('/', [CustomerController::class, 'index'])->name('index');
+            Route::post('/', [CustomerController::class, 'store'])->name('store');
+            Route::get('/{customer}', [CustomerController::class, 'show'])->name('show');
+            Route::patch('/{customer}', [CustomerController::class, 'update'])->name('update');
+        });
     });
 });
