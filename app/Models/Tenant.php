@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\TenantFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
+
+#[Fillable(['name', 'status'])]
+class Tenant extends Model
+{
+    /** @use HasFactory<TenantFactory> */
+    use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $tenant): void {
+            $tenant->public_id ??= (string) Str::uuid();
+        });
+    }
+
+    /** @return HasMany<Shop, $this> */
+    public function shops(): HasMany
+    {
+        return $this->hasMany(Shop::class);
+    }
+
+    /** @return BelongsToMany<User, $this> */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class)
+            ->withPivot(['role', 'joined_at'])
+            ->withTimestamps();
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
+    }
+}
