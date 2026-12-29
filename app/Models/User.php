@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -20,12 +21,24 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
+    protected static function booted(): void
+    {
+        static::creating(function (self $user): void {
+            $user->public_id ??= (string) Str::uuid();
+        });
+    }
+
     /** @return BelongsToMany<Tenant, $this> */
     public function tenants(): BelongsToMany
     {
         return $this->belongsToMany(Tenant::class)
             ->withPivot(['role', 'joined_at'])
             ->withTimestamps();
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
     }
 
     /** @return BelongsToMany<Shop, $this> */

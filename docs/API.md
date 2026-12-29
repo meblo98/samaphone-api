@@ -1,9 +1,42 @@
 # API REST
 
-Toutes les routes métier sont sous `/api/v1` et renvoient du JSON. Les erreurs utilisent les statuts HTTP adaptés et un message exploitable, sans détail sensible. Les listes paginent et valident recherche, tri et filtres autorisés.
+Toutes les routes publiques renvoient du JSON sous `/api/v1`. Les montants du domaine seront des entiers XOF. Les réponses utilisateur exposent des UUID publics; les identifiants SQL internes ne sont pas envoyés au navigateur.
 
-Routes disponibles à ce stade : `GET /shops`, `POST /shops`, `GET /shops/{shop}` sous `auth:sanctum`, avec `X-Tenant-ID` égal à une référence publique d’entreprise vérifiée par membership. La création exige le rôle tenant `owner` ou `manager`; l’affichage exige un membership actif et la permission de boutique `shops.view`.
+## Authentification
 
-Routes cibles suivantes : authentification (`/auth/*`), clients, fournisseurs, produits, appareils et historique, inventaire et mouvements, achats, ventes retail/wholesale, échanges, transactions, paiements, créances, reçus, tableau de bord et audit.
+| Méthode | Route | Accès | Résultat |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | Public, limité | Crée un propriétaire, son tenant et sa boutique; `201` |
+| POST | `/auth/login` | Public, limité | Ouvre une session SPA Sanctum; `200` |
+| POST | `/auth/logout` | Session Sanctum | Ferme la session; `204` |
+| GET | `/auth/me` | Session Sanctum | Utilisateur et tenants accessibles; `200` |
 
-`POST /shops` reçoit `{ "name": "Boutique", "address": "Dakar", "timezone": "Africa/Dakar" }`; la devise est fixée à XOF côté serveur. Les listes sont paginées, avec `per_page` borné à 100. OpenAPI reste à générer et valider.
+Les requêtes `register`, `login` et `logout` nécessitent le cookie CSRF obtenu via `GET /sanctum/csrf-cookie`. Le frontend envoie les cookies avec les credentials et `X-XSRF-TOKEN`. Les limites sont décrites dans [AUTHENTICATION.md](AUTHENTICATION.md).
+
+## Boutiques
+
+| Méthode | Route | Accès | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops` | Session + `X-Tenant-ID` membre | Boutiques actives de l’utilisateur dans le tenant sélectionné |
+| POST | `/shops` | Tenant owner/manager | Crée une boutique et ses rôles |
+| GET | `/shops/{shop}` | Session + tenant + membership boutique + `shops.view` | Détail de la boutique |
+
+`X-Tenant-ID` reçoit l’UUID public du tenant. Il ne suffit pas à autoriser l’accès : le serveur valide l’adhésion active de l’utilisateur. Une sélection absente/invalide retourne `422`, un tenant étranger retourne `404`, et un manque de permission retourne `403`.
+
+`POST /shops` accepte :
+
+```json
+{ "name": "Boutique Plateau", "address": "Dakar", "timezone": "Africa/Dakar" }
+```
+
+La devise est imposée à `XOF` côté serveur. Les listes paginent et bornent `per_page` à 100.
+
+## Format et erreurs
+
+Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validation utilisent `422` et un objet `errors` par champ. Les autres statuts utilisés sont `401` (session absente), `403` (permission insuffisante), `404` (ressource inaccessible ou absente) et `429` (limite dépassée). Les erreurs n’incluent pas de détails SQL ou secrets.
+
+## Endpoints métier prévus
+
+Clients, fournisseurs, catalogue, appareils et historique IMEI, stock et mouvements, achats, ventes retail/wholesale, échanges, transactions, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
+
+Le contrat OpenAPI reste à ajouter et valider; cette page décrit les routes réellement présentes à ce stade.

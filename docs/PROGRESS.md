@@ -15,7 +15,9 @@
 - Réalisé : équipes Spatie scindées par `shop_id`; rôles de boutique owner/manager/seller/cashier/inventory-manager et permissions; création de boutique transactionnelle; policies et ressources minimales.
 - Vérification : `php artisan test --compact` passe (11 tests, 23 assertions); `vendor/bin/pint --test --format agent` passe; Larastan passe avec `--debug` (0 erreur).
 - Tests d’isolation : sélection tenant par membership, absence d’accès inter-tenant, liste filtrée, création autorisée/refusée et rôle manquant dans une autre boutique.
-- À faire : inscription/connexion/logout, rate limit auth, audit logs, tests du rôle super administrateur SaaS, revue complète de la matrice de permissions et opérations d’invitation employés.
+- Réalisé sur `feature/authentication` : inscription atomique du propriétaire, du tenant et de la boutique initiale; connexion/logout Sanctum stateful; ressource `/auth/me`; UUID public utilisateur; normalisation email; mot de passe confirmé, long et avec lettres/chiffres; limites de débit login et inscription.
+- Vérification réelle auth : `php artisan test --compact` passe (17 tests, 56 assertions); `vendor/bin/pint --dirty --format agent` passe; `vendor/bin/phpstan analyse --debug --no-progress` passe (0 erreur).
+- À faire : journal d’audit, tests du rôle super administrateur SaaS, revue complète de la matrice de permissions et opérations d’invitation employés. La fonctionnalité d’auth backend reste à intégrer dans `develop` après validation finale et commit.
 
 ## Phases 2 à 5
 

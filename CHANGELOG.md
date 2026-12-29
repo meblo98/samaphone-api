@@ -11,3 +11,10 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 
 - Ajout des tenants, boutiques, memberships et vérification d’isolation par policies.
 - Ajout de rôles et permissions Spatie scopés par boutique et création de boutique atomique.
+
+## Authentification
+
+- Ajout de l’inscription atomique du propriétaire et de sa première entreprise/boutique.
+- Ajout des routes de session SPA Sanctum pour inscription, connexion, déconnexion et profil courant.
+- Ajout de l’UUID public utilisateur, de la normalisation email et de limites de débit pour l’authentification.
+- Ajout des tests des sessions, erreurs génériques, hachage des mots de passe, memberships et permissions.
