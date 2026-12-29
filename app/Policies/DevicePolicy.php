@@ -34,6 +34,24 @@ class DevicePolicy
             && $user->can('devices.update');
     }
 
+    public function transferInventory(User $user, Shop $shop): bool
+    {
+        return $this->hasShopMembership($user, $shop) && $user->can('inventory.adjust');
+    }
+
+    public function viewInventory(User $user, Shop $shop): bool
+    {
+        return $this->hasShopMembership($user, $shop) && $user->can('devices.view');
+    }
+
+    public function adjustStatus(User $user, Device $device, Shop $shop): bool
+    {
+        return $device->tenant_id === $shop->tenant_id
+            && $device->shop_id === $shop->getKey()
+            && $this->hasShopMembership($user, $shop)
+            && $user->can('inventory.adjust');
+    }
+
     private function hasShopMembership(User $user, Shop $shop): bool
     {
         return $user->shops()

@@ -7,12 +7,20 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
-#[Fillable(['movement_type', 'occurred_at'])]
+#[Fillable(['movement_type', 'occurred_at', 'from_status', 'to_status', 'reason'])]
 class InventoryMovement extends Model
 {
     /** @use HasFactory<InventoryMovementFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $movement): void {
+            $movement->public_id ??= (string) Str::uuid();
+        });
+    }
 
     /** @return BelongsTo<Tenant, $this> */
     public function tenant(): BelongsTo

@@ -42,3 +42,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout de l’enregistrement des appareils physiques, de leurs variantes, états, coûts et IMEI.
 - Ajout de l’unicité par tenant, de l’historique des IMEI remplacés et du mouvement initial atomique.
 - Ajout des filtres IMEI/statut et des tests d’isolation et de permissions.
+
+## Inventaire
+
+- Ajout du résumé des quantités par variante et statut et de l’historique paginé des mouvements.
+- Ajout des transferts atomiques entre boutiques du même tenant avec contrôle des memberships et verrouillage des appareils.
+- Ajout des passages `in_stock` ↔ `inspection` avec motif et snapshots de statut dans l’historique.

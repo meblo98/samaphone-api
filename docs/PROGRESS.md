@@ -32,9 +32,10 @@
 - Vérification ciblée : `php artisan test --compact tests/Feature/ProductCatalogTest.php` passe (7 tests, 30 assertions); Pint passe; Larastan passe (0 erreur).
 - Réalisé sur `feature/imei-tracking` : appareils liés aux variantes, un ou deux IMEI, unicité par tenant, remplacement historisé et mouvement d’entrée initial atomique.
 - Vérification ciblée : `php artisan test --compact tests/Feature/DeviceImeiTest.php` passe (6 tests, 33 assertions); Pint passe; Larastan passe (0 erreur).
-- Suite backend complète : 42 tests et 174 assertions passent; Pint passe; Larastan passe (0 erreur). `route:list` confirme 28 routes boutique.
-- À faire : intégrer le catalogue, appareils et IMEI; ajouter transferts et ajustements, achats et transactions.
+- Réalisé sur `feature/inventory-management` : résumé du stock par variante/statut, historique filtrable, transferts atomiques entre boutiques membres du même tenant et ajustements `in_stock` ↔ `inspection` avec motif et snapshots de statut.
+- Vérification ciblée : `php artisan test --compact tests/Feature/InventoryManagementTest.php` passe (5 tests, 29 assertions); suite backend complète passe (47 tests, 203 assertions); Pint passe; Larastan passe (0 erreur). `route:list --path=api/v1/shops` confirme 32 routes.
+- À faire : intégrer catalogue, appareils, IMEI et inventaire; ajouter achats et transactions.
 
 ## Phases 3 à 5
 
-Les phases 3 à 5 restent à commencer. Clients, fournisseurs, catalogue et suivi IMEI sont implémentés; transferts/ajustements, achats, ventes, échanges, paiements, reçus et tableau de bord restent à construire.
+Les phases 3 à 5 restent à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts et ajustements sont implémentés; achats, ventes, échanges, paiements, reçus, tableau de bord et intégration frontend restent à construire.

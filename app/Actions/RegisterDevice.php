@@ -35,7 +35,11 @@ class RegisterDevice
                 $identifier->save();
             }
 
-            $movement = new InventoryMovement(['movement_type' => 'initial_stock', 'occurred_at' => now()]);
+            $movement = new InventoryMovement([
+                'movement_type' => 'initial_stock',
+                'to_status' => 'in_stock',
+                'occurred_at' => now(),
+            ]);
             $movement->tenant()->associate($tenant);
             $movement->device()->associate($device);
             $movement->shop()->associate($shop);
