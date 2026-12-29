@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 class CreateRetailSale
 {
     /**
-     * @param  array{device_id: string, selling_price: int, notes?: string|null}  $attributes
+     * @param  array{device_id: string, selling_price: int, discount_amount?: int, notes?: string|null}  $attributes
      * @return array{transaction: Transaction, replayed: bool}
      */
     public function handle(
@@ -39,7 +39,7 @@ class CreateRetailSale
         );
     }
 
-    /** @param array{device_id: string, selling_price: int, notes?: string|null} $attributes */
+    /** @param array{device_id: string, selling_price: int, discount_amount?: int, notes?: string|null} $attributes */
     private function create(Tenant $tenant, Shop $shop, User $actor, ?Customer $customer, array $attributes): Transaction
     {
         $device = $tenant->devices()
@@ -53,11 +53,20 @@ class CreateRetailSale
             ]);
         }
 
+        $discountAmount = $attributes['discount_amount'] ?? 0;
+        if ($discountAmount > $attributes['selling_price']) {
+            throw ValidationException::withMessages([
+                'discount_amount' => 'La remise ne peut pas dépasser le prix affiché.',
+            ]);
+        }
+
         $transaction = $tenant->transactions()->make([
             'type' => 'retail_sale',
             'status' => 'confirmed',
             'payment_status' => 'unpaid',
-            'total_amount' => $attributes['selling_price'],
+            'subtotal_amount' => $attributes['selling_price'],
+            'discount_amount' => $discountAmount,
+            'total_amount' => $attributes['selling_price'] - $discountAmount,
             'notes' => $attributes['notes'] ?? null,
             'occurred_at' => now(),
             'confirmed_at' => now(),
@@ -71,6 +80,7 @@ class CreateRetailSale
         $transactionItem = $transaction->items()->make([
             'direction' => 'out',
             'unit_amount' => $attributes['selling_price'],
+            'discount_amount' => $discountAmount,
             'cost_snapshot' => $device->purchase_cost,
         ]);
         $transactionItem->device()->associate($device);

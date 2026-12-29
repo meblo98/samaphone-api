@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['type', 'status', 'payment_status', 'counterparty_name', 'reference', 'total_amount', 'notes', 'occurred_at', 'confirmed_at'])]
+#[Fillable(['type', 'status', 'payment_status', 'counterparty_name', 'reference', 'subtotal_amount', 'discount_amount', 'total_amount', 'notes', 'occurred_at', 'confirmed_at'])]
 class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
@@ -73,6 +73,12 @@ class Transaction extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['total_amount' => 'integer', 'occurred_at' => 'datetime', 'confirmed_at' => 'datetime'];
+        return [
+            'subtotal_amount' => 'integer',
+            'discount_amount' => 'integer',
+            'total_amount' => 'integer',
+            'occurred_at' => 'datetime',
+            'confirmed_at' => 'datetime',
+        ];
     }
 }

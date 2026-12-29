@@ -77,6 +77,8 @@ class CreatePurchase
             'status' => 'confirmed',
             'payment_status' => 'unpaid',
             'counterparty_name' => $attributes['counterparty_name'] ?? null,
+            'subtotal_amount' => $totalAmount,
+            'discount_amount' => 0,
             'total_amount' => $totalAmount,
             'notes' => $attributes['notes'] ?? null,
             'occurred_at' => now(),
@@ -115,6 +117,7 @@ class CreatePurchase
             $transactionItem = $transaction->items()->make([
                 'direction' => 'in',
                 'unit_amount' => $item['purchase_cost'],
+                'discount_amount' => 0,
                 'cost_snapshot' => $item['purchase_cost'],
             ]);
             $transactionItem->device()->associate($device);

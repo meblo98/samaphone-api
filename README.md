@@ -4,7 +4,7 @@ API Laravel 13 destinée au MVP de SamaPhone Pro, un outil de gestion pour vende
 
 ## État du projet
 
-Les fondations Laravel, Sanctum, Spatie Permission, Pest, Pint et Larastan sont installées. L’authentification SPA, l’isolation multi-tenant, les fiches clients/fournisseurs, le catalogue, le suivi IMEI, la gestion d’inventaire, les achats et les ventes au détail sont implémentés. Les ventes en gros, échanges et paiements restent en cours. Voir [docs/PROGRESS.md](docs/PROGRESS.md).
+Les fondations Laravel, Sanctum, Spatie Permission, Pest, Pint et Larastan sont installées. L’authentification SPA, l’isolation multi-tenant, les fiches clients/fournisseurs, le catalogue, le suivi IMEI, la gestion d’inventaire, les achats et les ventes retail/wholesale sont implémentés. Les échanges et paiements restent en cours. Voir [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Développement local
 

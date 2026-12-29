@@ -40,6 +40,11 @@ class TransactionPolicy
         return $this->hasShopMembership($user, $shop) && $user->can('sales.retail.create');
     }
 
+    public function createWholesaleSale(User $user, Shop $shop): bool
+    {
+        return $this->hasShopMembership($user, $shop) && $user->can('sales.wholesale.create');
+    }
+
     /**
      * Determine whether the user can update the model.
      */

@@ -24,6 +24,7 @@ class UpdateVariantRequest extends FormRequest
             'storage_gb' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:100000'],
             'color' => ['sometimes', 'nullable', 'string', 'max:80'],
             'sku' => ['sometimes', 'nullable', 'string', 'max:80'],
+            'wholesale_price' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:100000000000'],
             'is_active' => ['sometimes', 'boolean'],
         ];
 

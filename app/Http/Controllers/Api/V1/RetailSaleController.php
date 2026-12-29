@@ -53,6 +53,9 @@ class RetailSaleController extends Controller
         $this->authorize('createRetailSale', [Transaction::class, $shop]);
 
         $attributes = $request->validated();
+        if (($attributes['discount_amount'] ?? 0) > 0) {
+            abort_unless($user->can('sales.discount'), 403);
+        }
         $idempotencyKey = $attributes['idempotency_key'];
         $customer = null;
         if (isset($attributes['customer_id']) && is_string($attributes['customer_id'])) {

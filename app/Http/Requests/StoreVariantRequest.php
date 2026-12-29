@@ -24,6 +24,7 @@ class StoreVariantRequest extends FormRequest
             'storage_gb' => ['nullable', 'integer', 'min:1', 'max:100000'],
             'color' => ['nullable', 'string', 'max:80'],
             'sku' => ['nullable', 'string', 'max:80'],
+            'wholesale_price' => ['nullable', 'integer', 'min:0', 'max:100000000000'],
         ];
 
         $tenant = $this->attributes->get(Tenant::class);
