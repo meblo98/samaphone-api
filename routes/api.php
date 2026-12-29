@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,15 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/{product}/variants', [CatalogController::class, 'storeVariant'])->name('variants.store');
             Route::get('/{product}/variants/{variant}', [CatalogController::class, 'showVariant'])->name('variants.show');
             Route::patch('/{product}/variants/{variant}', [CatalogController::class, 'updateVariant'])->name('variants.update');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/devices')->name('api.v1.shops.devices.')->group(function (): void {
+            Route::get('/', [DeviceController::class, 'index'])->name('index');
+            Route::post('/', [DeviceController::class, 'store'])->name('store');
+            Route::get('/{device}', [DeviceController::class, 'show'])->name('show');
+            Route::patch('/{device}', [DeviceController::class, 'update'])->name('update');
+            Route::patch('/{device}/identifiers', [DeviceController::class, 'replaceIdentifiers'])->name('identifiers.update');
+            Route::get('/{device}/history', [DeviceController::class, 'history'])->name('history');
         });
     });
 });

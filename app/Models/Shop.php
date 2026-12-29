@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 #[Fillable(['name', 'address', 'timezone', 'currency'])]
@@ -35,6 +36,12 @@ class Shop extends Model
         return $this->belongsToMany(User::class)
             ->withPivot(['invited_by', 'is_active', 'joined_at'])
             ->withTimestamps();
+    }
+
+    /** @return HasMany<Device, $this> */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
     }
 
     public function getRouteKeyName(): string

@@ -30,9 +30,11 @@
 - Tests couvrent le partage inter-boutique, l’isolation tenant, les champs validés, le rôle inventory-manager et le refus aux caissiers.
 - Réalisé sur `feature/product-catalog` : marques, modèles produits, variantes, recherches, UUID publics, SKU unique par tenant et autorisations catalogue par rôle.
 - Vérification ciblée : `php artisan test --compact tests/Feature/ProductCatalogTest.php` passe (7 tests, 30 assertions); Pint passe; Larastan passe (0 erreur).
-- Suite backend complète : 36 tests et 141 assertions passent; Pint passe; Larastan passe avec 0 erreur. `route:list` montre 22 routes boutiques, clients, fournisseurs et catalogue.
-- À faire : intégration du catalogue, appareils et IMEI, stock, achats et transactions.
+- Réalisé sur `feature/imei-tracking` : appareils liés aux variantes, un ou deux IMEI, unicité par tenant, remplacement historisé et mouvement d’entrée initial atomique.
+- Vérification ciblée : `php artisan test --compact tests/Feature/DeviceImeiTest.php` passe (6 tests, 33 assertions); Pint passe; Larastan passe (0 erreur).
+- Suite backend complète : 42 tests et 174 assertions passent; Pint passe; Larastan passe (0 erreur). `route:list` confirme 28 routes boutique.
+- À faire : intégrer le catalogue, appareils et IMEI; ajouter transferts et ajustements, achats et transactions.
 
 ## Phases 3 à 5
 
-Les phases 3 à 5 restent à commencer. Les clients, fournisseurs et catalogue sont implémentés; appareils, stock, achats, ventes, échanges, paiements, reçus et tableau de bord restent à construire.
+Les phases 3 à 5 restent à commencer. Clients, fournisseurs, catalogue et suivi IMEI sont implémentés; transferts/ajustements, achats, ventes, échanges, paiements, reçus et tableau de bord restent à construire.
