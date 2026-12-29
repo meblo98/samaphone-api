@@ -19,7 +19,7 @@ class ShopRoleProvisioner
             'devices.update', 'inventory.adjust', 'purchases.create', 'sales.retail.create',
             'sales.wholesale.create', 'exchanges.create', 'payments.view', 'payments.create',
             'payments.refund', 'receivables.view', 'receivables.collect', 'transactions.view',
-            'transactions.cancel', 'audit.view', 'dashboard.view',
+            'transactions.cancel', 'sales.discount', 'audit.view', 'dashboard.view',
         ],
         'manager' => [
             'shops.view', 'shops.manage', 'catalog.view', 'catalog.create', 'catalog.update', 'customers.view',
@@ -27,7 +27,7 @@ class ShopRoleProvisioner
             'suppliers.create', 'suppliers.update', 'devices.view', 'devices.create', 'devices.update',
             'inventory.adjust', 'purchases.create', 'sales.retail.create', 'sales.wholesale.create',
             'exchanges.create', 'payments.view', 'payments.create', 'receivables.view',
-            'receivables.collect', 'transactions.view', 'transactions.cancel', 'dashboard.view',
+            'receivables.collect', 'transactions.view', 'transactions.cancel', 'sales.discount', 'dashboard.view',
         ],
         'seller' => [
             'shops.view', 'catalog.view', 'customers.view', 'customers.create', 'devices.view', 'sales.retail.create',

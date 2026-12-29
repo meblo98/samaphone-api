@@ -64,7 +64,7 @@ Nom (2–160 caractères) requis; contact, téléphone, email et adresse faculta
 | GET/POST | `/shops/{shop}/products/{product}/variants` | `catalog.view` / `catalog.create` | Liste ou ajoute une variante |
 | GET/PATCH | `/shops/{shop}/products/{product}/variants/{variant}` | `catalog.view` / `catalog.update` | Détail ou modification de variante |
 
-Les identifiants `brand_id` reçus pour lier un modèle sont des UUID publics vérifiés dans le tenant. Une variante peut préciser `storage_gb`, `color` et `sku`; le SKU est unique dans le tenant. Owner, manager et inventory-manager peuvent gérer le catalogue; seller et cashier ont la lecture seule.
+Les identifiants `brand_id` reçus pour lier un modèle sont des UUID publics vérifiés dans le tenant. Une variante peut préciser `storage_gb`, `color`, `sku` et `wholesale_price` (entier XOF); le SKU est unique dans le tenant. Owner, manager et inventory-manager peuvent gérer le catalogue; seller et cashier ont la lecture seule.
 
 ## Appareils et IMEI
 
@@ -108,7 +108,17 @@ Un transfert exige un membership actif aux boutiques source et destination. Il v
 | POST | `/shops/{shop}/sales/retail` | `sales.retail.create` | Confirme la vente d’un appareil disponible; `201` |
 | GET | `/shops/{shop}/sales/retail/{sale}` | `transactions.view` | Détail de la vente avec l’appareil |
 
-`POST` exige `Idempotency-Key`, un `device_id` disponible dans la boutique, un `selling_price` entier XOF et un `customer_id` actif du tenant facultatif. La confirmation verrouille l’appareil, le passe à `sold` et crée transaction, ligne et mouvement ensemble. La ligne garde le coût d’acquisition et expose la marge brute calculée. Le paiement est séparé et reste `unpaid` jusqu’à son enregistrement.
+`POST` exige `Idempotency-Key`, un `device_id` disponible dans la boutique, un `selling_price` entier XOF et un `customer_id` actif du tenant facultatif. `discount_amount` est facultatif et réservé à owner/manager via `sales.discount`. La confirmation verrouille l’appareil, le passe à `sold` et crée transaction, ligne et mouvement ensemble. La ligne garde le coût d’acquisition et expose la marge brute calculée après remise. Le paiement est séparé et reste `unpaid` jusqu’à son enregistrement.
+
+## Ventes en gros
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/sales/wholesale` | `transactions.view` | Historique paginé, filtre `customer_id` |
+| POST | `/shops/{shop}/sales/wholesale` | `sales.wholesale.create` | Confirme un panier d’appareils physiques; `201` |
+| GET | `/shops/{shop}/sales/wholesale/{sale}` | `transactions.view` | Détail avec revendeur et appareils |
+
+`POST` exige un revendeur actif du tenant, `Idempotency-Key` et une liste de 1 à 100 appareils distincts. Chaque entrée nomme un appareil de la boutique et un `selling_price` entier XOF; `discount_amount` par appareil est facultatif et limité aux rôles ayant `sales.discount` (owner/manager). Le total est calculé côté serveur. Tous les appareils sont verrouillés et vérifiés avant leur sortie; un seul appareil indisponible annule l’ensemble. La quantité facturée correspond au nombre d’appareils sélectionnés.
 
 ## Format et erreurs
 
@@ -116,6 +126,6 @@ Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validat
 
 ## Endpoints métier prévus
 
-Les ventes en gros, échanges, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
+Les échanges, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
 
 Le contrat OpenAPI reste à ajouter et valider; cette page décrit les routes réellement présentes à ce stade.

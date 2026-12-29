@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'storage_gb', 'color', 'sku', 'is_active'])]
+#[Fillable(['name', 'storage_gb', 'color', 'sku', 'wholesale_price', 'is_active'])]
 class ProductVariant extends Model
 {
     /** @use HasFactory<ProductVariantFactory> */
@@ -52,6 +52,6 @@ class ProductVariant extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean', 'storage_gb' => 'integer'];
+        return ['is_active' => 'boolean', 'storage_gb' => 'integer', 'wholesale_price' => 'integer'];
     }
 }

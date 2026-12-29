@@ -22,6 +22,7 @@ class ProductVariantResource extends JsonResource
             'storage_gb' => $this->storage_gb,
             'color' => $this->color,
             'sku' => $this->sku,
+            'wholesale_price' => $this->wholesale_price,
             'is_active' => $this->is_active,
         ];
     }

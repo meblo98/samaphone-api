@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\RetailSaleController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\SupplierController;
+use App\Http\Controllers\Api\V1\WholesaleSaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -92,6 +93,12 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/', [RetailSaleController::class, 'index'])->name('index');
             Route::post('/', [RetailSaleController::class, 'store'])->name('store');
             Route::get('/{sale}', [RetailSaleController::class, 'show'])->name('show');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/sales/wholesale')->name('api.v1.shops.sales.wholesale.')->group(function (): void {
+            Route::get('/', [WholesaleSaleController::class, 'index'])->name('index');
+            Route::post('/', [WholesaleSaleController::class, 'store'])->name('store');
+            Route::get('/{sale}', [WholesaleSaleController::class, 'show'])->name('show');
         });
     });
 });

@@ -27,6 +27,8 @@ class TransactionFactory extends Factory
             'type' => 'purchase',
             'status' => 'draft',
             'payment_status' => 'unpaid',
+            'subtotal_amount' => 0,
+            'discount_amount' => 0,
             'total_amount' => 0,
             'occurred_at' => now(),
         ];

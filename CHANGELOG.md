@@ -60,3 +60,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout de la vente atomique d’un appareil avec verrouillage, sortie de stock et mouvement lié à la transaction.
 - Ajout du calcul de marge brute à partir du prix de vente et du coût d’acquisition figé.
 - Factorisation du contrôle d’idempotence partagé avec les achats.
+
+## Ventes en gros
+
+- Ajout des paniers multi-appareils liés à un revendeur, avec prix par appareil et remises autorisées.
+- Ajout du verrouillage et de la confirmation atomique de toutes les sorties de stock.
+- Ajout du prix de gros indicatif aux variantes du catalogue.

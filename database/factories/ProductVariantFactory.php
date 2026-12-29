@@ -25,6 +25,7 @@ class ProductVariantFactory extends Factory
             'storage_gb' => fake()->randomElement([64, 128, 256, 512]),
             'color' => fake()->colorName(),
             'sku' => fake()->unique()->bothify('SKU-####-??'),
+            'wholesale_price' => fake()->numberBetween(50000, 500000),
             'is_active' => true,
         ];
     }

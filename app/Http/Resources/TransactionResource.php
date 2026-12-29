@@ -30,6 +30,8 @@ class TransactionResource extends JsonResource
                 'name' => $this->customer->name,
             ]),
             'counterparty_name' => $this->counterparty_name,
+            'subtotal_amount' => $this->subtotal_amount,
+            'discount_amount' => $this->discount_amount,
             'total_amount' => $this->total_amount,
             'notes' => $this->notes,
             'occurred_at' => $this->occurred_at,

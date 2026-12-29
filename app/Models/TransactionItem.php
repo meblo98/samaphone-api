@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['direction', 'unit_amount', 'cost_snapshot'])]
+#[Fillable(['direction', 'unit_amount', 'discount_amount', 'cost_snapshot'])]
 class TransactionItem extends Model
 {
     /** @use HasFactory<TransactionItemFactory> */
@@ -29,6 +29,6 @@ class TransactionItem extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['unit_amount' => 'integer', 'cost_snapshot' => 'integer'];
+        return ['unit_amount' => 'integer', 'discount_amount' => 'integer', 'cost_snapshot' => 'integer'];
     }
 }

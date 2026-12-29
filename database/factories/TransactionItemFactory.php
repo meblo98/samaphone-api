@@ -24,6 +24,7 @@ class TransactionItemFactory extends Factory
             'device_id' => Device::factory(),
             'direction' => 'in',
             'unit_amount' => 100000,
+            'discount_amount' => 0,
             'cost_snapshot' => 100000,
         ];
     }
