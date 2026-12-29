@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 class CreateWholesaleSale
 {
     /**
-     * @param  array{items: list<array{device_id: string, selling_price: int, discount_amount?: int}>, notes?: string|null}  $attributes
+     * @param  array{items: list<array{device_id: string, selling_price: int, discount_amount?: int}>, due_at?: string|null, notes?: string|null}  $attributes
      * @return array{transaction: Transaction, replayed: bool}
      */
     public function handle(
@@ -41,7 +41,7 @@ class CreateWholesaleSale
         );
     }
 
-    /** @param array{items: list<array{device_id: string, selling_price: int, discount_amount?: int}>, notes?: string|null} $attributes */
+    /** @param array{items: list<array{device_id: string, selling_price: int, discount_amount?: int}>, due_at?: string|null, notes?: string|null} $attributes */
     private function create(Tenant $tenant, Shop $shop, User $actor, Customer $customer, array $attributes): Transaction
     {
         $deviceIds = array_map(static fn (array $item): string => $item['device_id'], $attributes['items']);
@@ -83,7 +83,7 @@ class CreateWholesaleSale
         $transaction = $tenant->transactions()->make([
             'type' => 'wholesale_sale',
             'status' => 'confirmed',
-            'payment_status' => 'unpaid',
+            'payment_status' => $subtotalAmount === $discountAmount ? 'paid' : 'unpaid',
             'subtotal_amount' => $subtotalAmount,
             'discount_amount' => $discountAmount,
             'total_amount' => $subtotalAmount - $discountAmount,
@@ -95,6 +95,18 @@ class CreateWholesaleSale
         $transaction->customer()->associate($customer);
         $transaction->actor()->associate($actor);
         $transaction->save();
+
+        $receivable = $transaction->receivable()->make([
+            'original_amount' => $subtotalAmount - $discountAmount,
+            'outstanding_amount' => $subtotalAmount - $discountAmount,
+            'status' => $subtotalAmount === $discountAmount ? 'paid' : 'open',
+            'due_at' => $attributes['due_at'] ?? null,
+            'closed_at' => $subtotalAmount === $discountAmount ? now() : null,
+        ]);
+        $receivable->tenant()->associate($tenant);
+        $receivable->shop()->associate($shop);
+        $receivable->customer()->associate($customer);
+        $receivable->save();
 
         foreach ($attributes['items'] as $item) {
             $device = $devices->get($item['device_id']);

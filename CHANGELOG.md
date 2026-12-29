@@ -66,3 +66,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout des paniers multi-appareils liés à un revendeur, avec prix par appareil et remises autorisées.
 - Ajout du verrouillage et de la confirmation atomique de toutes les sorties de stock.
 - Ajout du prix de gros indicatif aux variantes du catalogue.
+
+## Paiements et créances
+
+- Ajout des paiements XOF entrants et sortants, avec méthodes déclaratives, références facultatives et idempotence.
+- Ajout du contrôle de solde restant sous verrou transactionnel et des paiements partiels.
+- Ajout des créances client, échéances facultatives et mises à jour de solde après encaissement.

@@ -75,7 +75,7 @@ class CreatePurchase
         $transaction = $tenant->transactions()->make([
             'type' => 'purchase',
             'status' => 'confirmed',
-            'payment_status' => 'unpaid',
+            'payment_status' => $totalAmount === 0 ? 'paid' : 'unpaid',
             'counterparty_name' => $attributes['counterparty_name'] ?? null,
             'subtotal_amount' => $totalAmount,
             'discount_amount' => 0,

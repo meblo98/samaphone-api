@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 class CreateRetailSale
 {
     /**
-     * @param  array{device_id: string, selling_price: int, discount_amount?: int, notes?: string|null}  $attributes
+     * @param  array{device_id: string, selling_price: int, discount_amount?: int, due_at?: string|null, notes?: string|null}  $attributes
      * @return array{transaction: Transaction, replayed: bool}
      */
     public function handle(
@@ -39,7 +39,7 @@ class CreateRetailSale
         );
     }
 
-    /** @param array{device_id: string, selling_price: int, discount_amount?: int, notes?: string|null} $attributes */
+    /** @param array{device_id: string, selling_price: int, discount_amount?: int, due_at?: string|null, notes?: string|null} $attributes */
     private function create(Tenant $tenant, Shop $shop, User $actor, ?Customer $customer, array $attributes): Transaction
     {
         $device = $tenant->devices()
@@ -63,7 +63,7 @@ class CreateRetailSale
         $transaction = $tenant->transactions()->make([
             'type' => 'retail_sale',
             'status' => 'confirmed',
-            'payment_status' => 'unpaid',
+            'payment_status' => $attributes['selling_price'] === $discountAmount ? 'paid' : 'unpaid',
             'subtotal_amount' => $attributes['selling_price'],
             'discount_amount' => $discountAmount,
             'total_amount' => $attributes['selling_price'] - $discountAmount,
@@ -75,6 +75,18 @@ class CreateRetailSale
         $transaction->customer()->associate($customer);
         $transaction->actor()->associate($actor);
         $transaction->save();
+
+        $receivable = $transaction->receivable()->make([
+            'original_amount' => $attributes['selling_price'] - $discountAmount,
+            'outstanding_amount' => $attributes['selling_price'] - $discountAmount,
+            'status' => $attributes['selling_price'] === $discountAmount ? 'paid' : 'open',
+            'due_at' => $attributes['due_at'] ?? null,
+            'closed_at' => $attributes['selling_price'] === $discountAmount ? now() : null,
+        ]);
+        $receivable->tenant()->associate($tenant);
+        $receivable->shop()->associate($shop);
+        $receivable->customer()->associate($customer);
+        $receivable->save();
 
         $device->forceFill(['status' => 'sold'])->save();
         $transactionItem = $transaction->items()->make([

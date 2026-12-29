@@ -45,6 +45,24 @@ class TransactionPolicy
         return $this->hasShopMembership($user, $shop) && $user->can('sales.wholesale.create');
     }
 
+    public function viewPayments(User $user, Shop $shop): bool
+    {
+        return $this->hasShopMembership($user, $shop) && $user->can('payments.view');
+    }
+
+    public function createPayment(User $user, Transaction $transaction, Shop $shop): bool
+    {
+        return $transaction->tenant_id === $shop->tenant_id
+            && $transaction->shop_id === $shop->getKey()
+            && $this->hasShopMembership($user, $shop)
+            && $user->can('payments.create');
+    }
+
+    public function viewReceivables(User $user, Shop $shop): bool
+    {
+        return $this->hasShopMembership($user, $shop) && $user->can('receivables.view');
+    }
+
     /**
      * Determine whether the user can update the model.
      */

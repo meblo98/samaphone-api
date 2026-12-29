@@ -33,7 +33,7 @@
 - Réalisé sur `feature/imei-tracking` : appareils liés aux variantes, un ou deux IMEI, unicité par tenant, remplacement historisé et mouvement d’entrée initial atomique.
 - Vérification ciblée : `php artisan test --compact tests/Feature/DeviceImeiTest.php` passe (6 tests, 33 assertions); Pint passe; Larastan passe (0 erreur).
 - Réalisé sur `feature/inventory-management` : résumé du stock par variante/statut, historique filtrable, transferts atomiques entre boutiques membres du même tenant et ajustements `in_stock` ↔ `inspection` avec motif et snapshots de statut.
-- Vérification ciblée inventaire : 5 tests, 29 assertions; achats : 5 tests, 30 assertions; ventes retail : 4 tests, 27 assertions; ventes wholesale : 5 tests, 27 assertions. Suite backend complète passe (61 tests, 287 assertions); Pint passe; Larastan passe (0 erreur). `route:list --path=api/v1/shops` confirme 41 routes.
+- Vérification ciblée inventaire : 5 tests, 29 assertions; achats : 5 tests, 30 assertions; ventes retail : 4 tests, 27 assertions; ventes wholesale : 5 tests, 27 assertions; paiements/créances : 5 tests, 32 assertions. Suite backend complète passe (66 tests, 319 assertions); Pint passe; Larastan passe (0 erreur). `route:list --path=api/v1/shops` confirme 44 routes.
 - À faire : intégrer catalogue, appareils, IMEI et inventaire; ajouter achats et transactions.
 
 ## Phases 3 à 5
@@ -44,7 +44,8 @@
 - Ajout de l’idempotence avec empreinte hachée et portée utilisateur/tenant/boutique; une répétition identique reprend la transaction, une clé réutilisée avec contenu différent retourne `409`.
 - Réalisé sur `feature/retail-sales` : vente d’un appareil disponible, verrouillage transactionnel, sortie de stock et marge calculée depuis le coût figé; contrôles client/tenant et permissions vendeur.
 - Réalisé sur `feature/wholesale-sales` : panier multi-appareils physiques pour revendeur, prix négociés par appareil, remises par ligne réservées aux rôles autorisés et confirmation atomique de toutes les sorties.
-- Vérification ciblée : achats (5 tests, 30 assertions); ventes retail (4 tests, 27 assertions); ventes wholesale (5 tests, 27 assertions); suite backend complète passe (61 tests, 287 assertions); Pint et Larastan passent.
-- À faire : échanges, paiements, créances et annulation compensatoire.
+- Réalisé sur `feature/payment-management` : paiements entrants/sortants, plusieurs règlements, idempotence, refus du dépassement du solde, statuts de paiement indépendants et créances avec échéance.
+- Vérification ciblée paiements/créances : 5 tests, 32 assertions; suite backend complète passe (66 tests, 319 assertions); Pint et Larastan passent.
+- À faire : échanges, remboursements/retours et annulation compensatoire.
 
-Les phases 4 et 5 restent à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail et wholesale sont implémentés; échanges, paiements, reçus, tableau de bord et intégration frontend restent à construire.
+Les phases 4 et 5 restent à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale et paiements/créances sont implémentés; échanges, remboursements, reçus, tableau de bord et intégration frontend restent à construire.

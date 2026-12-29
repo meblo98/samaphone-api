@@ -24,6 +24,7 @@ class StoreWholesaleSaleRequest extends FormRequest
         return [
             'idempotency_key' => ['required', 'string', 'min:16', 'max:128'],
             'customer_id' => ['required', 'uuid'],
+            'due_at' => ['sometimes', 'nullable', 'date'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.device_id' => ['required', 'uuid', 'distinct'],

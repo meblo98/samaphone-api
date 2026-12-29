@@ -27,6 +27,7 @@ class StoreRetailSaleRequest extends FormRequest
             'customer_id' => ['sometimes', 'nullable', 'uuid'],
             'selling_price' => ['required', 'integer', 'min:0', 'max:100000000000'],
             'discount_amount' => ['sometimes', 'integer', 'min:0', 'max:100000000000'],
+            'due_at' => ['sometimes', 'nullable', 'date'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
         ];
     }

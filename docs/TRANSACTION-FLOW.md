@@ -8,6 +8,8 @@ Le parcours `retail_sale` est actif : il verrouille l’appareil en stock de la 
 
 Le parcours `wholesale_sale` accepte un revendeur actif et plusieurs appareils identifiés individuellement. Chaque ligne garde son prix, sa remise autorisée et le coût d’acquisition. Le serveur calcule sous-total et total XOF, verrouille tout le panier avant mutation et confirme la sortie de tous les appareils ensemble. Les remises sont réservées aux rôles owner et manager.
 
+Les paiements sont des événements indépendants de la transaction. Une vente reçoit des encaissements `in`; un achat fournisseur reçoit des décaissements `out`. La ligne de transaction est verrouillée pendant le calcul du reste à payer. Chaque paiement réduit la créance éventuelle et actualise `payment_status`; un montant supérieur au solde est refusé. La clé d’idempotence empêche les doubles encaissements après un retry réseau.
+
 Les ventes et échanges devront vérifier l’acteur, le tenant, la boutique, l’idempotency key, la disponibilité des appareils et les montants. Ils verrouilleront les appareils concernés puis écriront articles, mouvements, paiements/créance et audit dans une transaction DB. Toute erreur annulera l’ensemble. Une transaction confirmée sera compensée par un nouvel événement audité, jamais réécrite en silence.
 
 Les règles d’annulation et de remboursement doivent être définies selon le type de transaction et testées avant activation.

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 #[Fillable(['type', 'status', 'payment_status', 'counterparty_name', 'reference', 'subtotal_amount', 'discount_amount', 'total_amount', 'notes', 'occurred_at', 'confirmed_at'])]
@@ -63,6 +64,18 @@ class Transaction extends Model
     public function idempotencyKeys(): HasMany
     {
         return $this->hasMany(IdempotencyKey::class);
+    }
+
+    /** @return HasMany<Payment, $this> */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /** @return HasOne<Receivable, $this> */
+    public function receivable(): HasOne
+    {
+        return $this->hasOne(Receivable::class);
     }
 
     public function getRouteKeyName(): string
