@@ -5,7 +5,9 @@ use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\InventoryController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PurchaseController;
+use App\Http\Controllers\Api\V1\ReceivableController;
 use App\Http\Controllers\Api\V1\RetailSaleController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\SupplierController;
@@ -99,6 +101,15 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/', [WholesaleSaleController::class, 'index'])->name('index');
             Route::post('/', [WholesaleSaleController::class, 'store'])->name('store');
             Route::get('/{sale}', [WholesaleSaleController::class, 'show'])->name('show');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/transactions/{transaction}/payments')->name('api.v1.shops.transactions.payments.')->group(function (): void {
+            Route::get('/', [PaymentController::class, 'index'])->name('index');
+            Route::post('/', [PaymentController::class, 'store'])->name('store');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/receivables')->name('api.v1.shops.receivables.')->group(function (): void {
+            Route::get('/', [ReceivableController::class, 'index'])->name('index');
         });
     });
 });

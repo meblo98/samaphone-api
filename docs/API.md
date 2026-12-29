@@ -120,12 +120,24 @@ Un transfert exige un membership actif aux boutiques source et destination. Il v
 
 `POST` exige un revendeur actif du tenant, `Idempotency-Key` et une liste de 1 à 100 appareils distincts. Chaque entrée nomme un appareil de la boutique et un `selling_price` entier XOF; `discount_amount` par appareil est facultatif et limité aux rôles ayant `sales.discount` (owner/manager). Le total est calculé côté serveur. Tous les appareils sont verrouillés et vérifiés avant leur sortie; un seul appareil indisponible annule l’ensemble. La quantité facturée correspond au nombre d’appareils sélectionnés.
 
+## Paiements et créances
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/transactions/{transaction}/payments` | `payments.view` | Historique paginé des règlements |
+| POST | `/shops/{shop}/transactions/{transaction}/payments` | `payments.create` | Enregistre un encaissement ou décaissement; `201` |
+| GET | `/shops/{shop}/receivables` | `receivables.view` | Créances paginées, filtres `customer_id` et `status` |
+
+`POST payments` exige `Idempotency-Key`, un `amount` entier XOF positif, `method` (`cash`, `wave`, `orange_money`, `bank_transfer`, `other`) et une référence externe facultative. Un achat crée un paiement sortant; une vente crée un encaissement entrant. Les paiements partiels sont conservés séparément et mettent à jour `payment_status` (`unpaid`, `partial`, `paid`) ainsi que le solde de créance. Le serveur refuse tout montant supérieur au reste à payer. Les répétitions identiques retournent le paiement existant (`200`); une clé réutilisée avec un contenu différent retourne `409`.
+
+Les ventes retail et wholesale créent une créance avec montant original, solde restant et échéance facultative `due_at`. Chaque encaissement met à jour le solde; une créance clôturée passe à `paid`.
+
 ## Format et erreurs
 
 Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validation utilisent `422` et un objet `errors` par champ. Les autres statuts utilisés sont `401` (session absente), `403` (permission insuffisante), `404` (ressource inaccessible ou absente) et `429` (limite dépassée). Les erreurs n’incluent pas de détails SQL ou secrets.
 
 ## Endpoints métier prévus
 
-Les échanges, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
+Les échanges, remboursements, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
 
 Le contrat OpenAPI reste à ajouter et valider; cette page décrit les routes réellement présentes à ce stade.
