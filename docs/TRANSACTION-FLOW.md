@@ -1,7 +1,9 @@
 # Flux transactionnel commun
 
-Les types visés sont `PURCHASE`, `RETAIL_SALE`, `WHOLESALE_SALE`, `EXCHANGE`, `RETURN`, `ADJUSTMENT` et `STOCK_TRANSFER`. Une transaction passe par `DRAFT`, `CONFIRMED` ou `CANCELLED`. Le paiement garde son propre état.
+Les types visés sont `purchase`, `retail_sale`, `wholesale_sale`, `exchange`, `return`, `adjustment` et `stock_transfer`. Une transaction passe par `draft`, `confirmed` ou `cancelled`. Le paiement garde son propre état.
 
-La confirmation vérifie l’acteur, le tenant, la boutique, l’idempotency key, la disponibilité des appareils et les montants. Elle verrouille les appareils concernés, écrit articles, mouvements, paiements/créance et audit dans `DB::transaction`. Toute erreur annule l’ensemble. Une transaction confirmée est compensée par un nouvel événement audité, jamais réécrite en silence.
+Le parcours `purchase` est actif : le serveur vérifie tenant, boutique, fournisseur ou vendeur particulier, variantes et IMEI; il calcule le total XOF, confirme la transaction et crée les appareils, lignes, mouvements de stock et clé d’idempotence dans `DB::transaction`. Une répétition avec le même contenu retourne la transaction existante; le même identifiant avec un contenu différent retourne `409`. Le paiement reste `unpaid` jusqu’à l’implémentation des règlements.
+
+Les ventes et échanges devront vérifier l’acteur, le tenant, la boutique, l’idempotency key, la disponibilité des appareils et les montants. Ils verrouilleront les appareils concernés puis écriront articles, mouvements, paiements/créance et audit dans une transaction DB. Toute erreur annulera l’ensemble. Une transaction confirmée sera compensée par un nouvel événement audité, jamais réécrite en silence.
 
 Les règles d’annulation et de remboursement doivent être définies selon le type de transaction et testées avant activation.

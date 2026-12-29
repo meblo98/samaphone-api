@@ -33,9 +33,16 @@
 - Réalisé sur `feature/imei-tracking` : appareils liés aux variantes, un ou deux IMEI, unicité par tenant, remplacement historisé et mouvement d’entrée initial atomique.
 - Vérification ciblée : `php artisan test --compact tests/Feature/DeviceImeiTest.php` passe (6 tests, 33 assertions); Pint passe; Larastan passe (0 erreur).
 - Réalisé sur `feature/inventory-management` : résumé du stock par variante/statut, historique filtrable, transferts atomiques entre boutiques membres du même tenant et ajustements `in_stock` ↔ `inspection` avec motif et snapshots de statut.
-- Vérification ciblée : `php artisan test --compact tests/Feature/InventoryManagementTest.php` passe (5 tests, 29 assertions); suite backend complète passe (47 tests, 203 assertions); Pint passe; Larastan passe (0 erreur). `route:list --path=api/v1/shops` confirme 32 routes.
+- Vérification ciblée inventaire : 5 tests, 29 assertions; vérification ciblée achats : 5 tests, 30 assertions. Suite backend complète passe (52 tests, 233 assertions); Pint passe; Larastan passe (0 erreur). `route:list --path=api/v1/shops` confirme 35 routes.
 - À faire : intégrer catalogue, appareils, IMEI et inventaire; ajouter achats et transactions.
 
 ## Phases 3 à 5
 
-Les phases 3 à 5 restent à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts et ajustements sont implémentés; achats, ventes, échanges, paiements, reçus, tableau de bord et intégration frontend restent à construire.
+### Phase 3 — moteur de transactions (en cours)
+
+- Réalisé sur `feature/purchase-management` : transactions d’achat confirmées depuis un fournisseur ou un particulier, calcul serveur du total XOF, création atomique des appareils/IMEI/lignes/mouvements et lecture de l’historique.
+- Ajout de l’idempotence avec empreinte hachée et portée utilisateur/tenant/boutique; une répétition identique reprend la transaction, une clé réutilisée avec contenu différent retourne `409`.
+- Vérification ciblée : `vendor/bin/pest --compact tests/Feature/PurchaseManagementTest.php` passe (5 tests, 30 assertions); suite backend complète passe (52 tests, 233 assertions); Pint et Larastan passent.
+- À faire : ventes retail/wholesale, échanges, paiements, créances et annulation compensatoire.
+
+Les phases 4 et 5 restent à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements et achats sont implémentés; ventes, échanges, paiements, reçus, tableau de bord et intégration frontend restent à construire.

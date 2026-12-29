@@ -48,3 +48,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout du résumé des quantités par variante et statut et de l’historique paginé des mouvements.
 - Ajout des transferts atomiques entre boutiques du même tenant avec contrôle des memberships et verrouillage des appareils.
 - Ajout des passages `in_stock` ↔ `inspection` avec motif et snapshots de statut dans l’historique.
+
+## Achats
+
+- Ajout des transactions d’achat confirmées, des lignes liées aux appareils et des mouvements de stock associés.
+- Ajout des achats auprès d’un fournisseur ou d’un particulier, avec total XOF calculé côté serveur.
+- Ajout d’une clé d’idempotence hachée et limitée à l’utilisateur, au tenant et à la boutique.

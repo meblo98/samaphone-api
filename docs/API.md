@@ -90,12 +90,22 @@ L’IMEI contient 15 chiffres. Les appareils commencent au statut `in_stock`; le
 
 Un transfert exige un membership actif aux boutiques source et destination. Il verrouille les appareils dans une transaction, vérifie qu’ils sont tous `in_stock`, change leur boutique et ajoute un mouvement avec les shops source/destination. Les ajustements autorisent uniquement les transitions `in_stock` ↔ `inspection`, exigent une raison et créent un mouvement avec les statuts avant/après.
 
+## Achats
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/purchases` | `transactions.view` | Historique paginé, filtre `supplier_id` |
+| POST | `/shops/{shop}/purchases` | `purchases.create` | Confirme un achat, crée les appareils et leur entrée de stock; `201` |
+| GET | `/shops/{shop}/purchases/{purchase}` | `transactions.view` | Détail avec fournisseur et appareils |
+
+`POST` exige l’en-tête `Idempotency-Key` (16 à 128 caractères). Le corps contient soit un `supplier_id` du tenant, soit `counterparty_name`, puis `items`: une entrée par appareil avec `product_variant_id`, `condition`, `purchase_cost` entier XOF et un ou deux IMEI. Le serveur calcule le total. La transaction, les appareils, IMEI, lignes et mouvements sont écrits ensemble; le statut de paiement est `unpaid` jusqu’à l’enregistrement des paiements. Une répétition identique retourne le résultat existant (`200`); réutiliser la clé avec un corps différent retourne `409`.
+
 ## Format et erreurs
 
 Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validation utilisent `422` et un objet `errors` par champ. Les autres statuts utilisés sont `401` (session absente), `403` (permission insuffisante), `404` (ressource inaccessible ou absente) et `429` (limite dépassée). Les erreurs n’incluent pas de détails SQL ou secrets.
 
 ## Endpoints métier prévus
 
-Les achats, ventes retail/wholesale, échanges, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
+Les ventes retail/wholesale, échanges, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
 
 Le contrat OpenAPI reste à ajouter et valider; cette page décrit les routes réellement présentes à ce stade.
