@@ -11,6 +11,7 @@ use App\Models\Shop;
 use App\Models\Tenant;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\IdempotencyService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -42,8 +43,11 @@ class PurchaseController extends Controller
         return TransactionResource::collection($purchases);
     }
 
-    public function store(StorePurchaseRequest $request, CreatePurchase $createPurchase): JsonResponse
-    {
+    public function store(
+        StorePurchaseRequest $request,
+        CreatePurchase $createPurchase,
+        IdempotencyService $idempotencyService,
+    ): JsonResponse {
         $tenant = $this->tenant($request);
         $shop = $this->shop($request);
         $user = $request->user();
@@ -62,7 +66,7 @@ class PurchaseController extends Controller
         unset($attributes['idempotency_key'], $attributes['supplier_id']);
 
         try {
-            $result = $createPurchase->handle($tenant, $shop, $user, $supplier, $idempotencyKey, $attributes);
+            $result = $createPurchase->handle($tenant, $shop, $user, $supplier, $idempotencyKey, $attributes, $idempotencyService);
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages([
                 'items' => 'Un IMEI fourni est déjà enregistré dans cette entreprise.',

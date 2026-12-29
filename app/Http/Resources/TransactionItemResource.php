@@ -20,6 +20,9 @@ class TransactionItemResource extends JsonResource
             'direction' => $this->direction,
             'unit_amount' => $this->unit_amount,
             'cost_snapshot' => $this->cost_snapshot,
+            'gross_margin' => $this->direction === 'out' && $this->cost_snapshot !== null
+                ? $this->unit_amount - $this->cost_snapshot
+                : null,
             'device' => DeviceResource::make($this->whenLoaded('device')),
         ];
     }

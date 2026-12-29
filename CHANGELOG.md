@@ -54,3 +54,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout des transactions d’achat confirmées, des lignes liées aux appareils et des mouvements de stock associés.
 - Ajout des achats auprès d’un fournisseur ou d’un particulier, avec total XOF calculé côté serveur.
 - Ajout d’une clé d’idempotence hachée et limitée à l’utilisateur, au tenant et à la boutique.
+
+## Ventes au détail
+
+- Ajout de la vente atomique d’un appareil avec verrouillage, sortie de stock et mouvement lié à la transaction.
+- Ajout du calcul de marge brute à partir du prix de vente et du coût d’acquisition figé.
+- Factorisation du contrôle d’idempotence partagé avec les achats.
