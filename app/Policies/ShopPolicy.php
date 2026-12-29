@@ -29,6 +29,21 @@ class ShopPolicy
             && $user->can('shops.view');
     }
 
+    public function viewCatalog(User $user, Shop $shop): bool
+    {
+        return $this->view($user, $shop) && $user->can('catalog.view');
+    }
+
+    public function createCatalog(User $user, Shop $shop): bool
+    {
+        return $this->view($user, $shop) && $user->can('catalog.create');
+    }
+
+    public function updateCatalog(User $user, Shop $shop): bool
+    {
+        return $this->view($user, $shop) && $user->can('catalog.update');
+    }
+
     /**
      * Determine whether the user can create models.
      */

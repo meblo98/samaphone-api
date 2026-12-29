@@ -13,7 +13,8 @@ class ShopRoleProvisioner
     /** @var array<string, list<string>> */
     private const ROLE_PERMISSIONS = [
         'owner' => [
-            'shops.view', 'shops.manage', 'team.manage', 'customers.view', 'customers.create', 'customers.update',
+            'shops.view', 'shops.manage', 'team.manage', 'catalog.view', 'catalog.create', 'catalog.update',
+            'customers.view', 'customers.create', 'customers.update',
             'suppliers.view', 'suppliers.create', 'suppliers.update', 'devices.view', 'devices.create',
             'devices.update', 'inventory.adjust', 'purchases.create', 'sales.retail.create',
             'sales.wholesale.create', 'exchanges.create', 'payments.view', 'payments.create',
@@ -21,22 +22,24 @@ class ShopRoleProvisioner
             'transactions.cancel', 'audit.view', 'dashboard.view',
         ],
         'manager' => [
-            'shops.view', 'shops.manage', 'customers.view', 'customers.create', 'customers.update', 'suppliers.view',
+            'shops.view', 'shops.manage', 'catalog.view', 'catalog.create', 'catalog.update', 'customers.view',
+            'customers.create', 'customers.update', 'suppliers.view',
             'suppliers.create', 'suppliers.update', 'devices.view', 'devices.create', 'devices.update',
             'inventory.adjust', 'purchases.create', 'sales.retail.create', 'sales.wholesale.create',
             'exchanges.create', 'payments.view', 'payments.create', 'receivables.view',
             'receivables.collect', 'transactions.view', 'transactions.cancel', 'dashboard.view',
         ],
         'seller' => [
-            'shops.view', 'customers.view', 'customers.create', 'devices.view', 'sales.retail.create',
+            'shops.view', 'catalog.view', 'customers.view', 'customers.create', 'devices.view', 'sales.retail.create',
             'sales.wholesale.create', 'exchanges.create', 'transactions.view', 'dashboard.view',
         ],
         'cashier' => [
-            'shops.view', 'customers.view', 'devices.view', 'sales.retail.create', 'payments.view',
+            'shops.view', 'catalog.view', 'customers.view', 'devices.view', 'sales.retail.create', 'payments.view',
             'payments.create', 'receivables.view', 'receivables.collect', 'transactions.view',
         ],
         'inventory-manager' => [
-            'shops.view', 'suppliers.view', 'suppliers.create', 'devices.view', 'devices.create', 'devices.update',
+            'shops.view', 'catalog.view', 'catalog.create', 'catalog.update', 'suppliers.view', 'suppliers.create',
+            'devices.view', 'devices.create', 'devices.update',
             'inventory.adjust', 'purchases.create', 'dashboard.view',
         ],
     ];

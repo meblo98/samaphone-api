@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\SupplierController;
@@ -42,6 +43,23 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/', [SupplierController::class, 'store'])->name('store');
             Route::get('/{supplier}', [SupplierController::class, 'show'])->name('show');
             Route::patch('/{supplier}', [SupplierController::class, 'update'])->name('update');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/brands')->name('api.v1.shops.brands.')->group(function (): void {
+            Route::get('/', [CatalogController::class, 'brands'])->name('index');
+            Route::post('/', [CatalogController::class, 'storeBrand'])->name('store');
+            Route::patch('/{brand}', [CatalogController::class, 'updateBrand'])->name('update');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/products')->name('api.v1.shops.products.')->group(function (): void {
+            Route::get('/', [CatalogController::class, 'products'])->name('index');
+            Route::post('/', [CatalogController::class, 'storeProduct'])->name('store');
+            Route::get('/{product}', [CatalogController::class, 'showProduct'])->name('show');
+            Route::patch('/{product}', [CatalogController::class, 'updateProduct'])->name('update');
+            Route::get('/{product}/variants', [CatalogController::class, 'variants'])->name('variants.index');
+            Route::post('/{product}/variants', [CatalogController::class, 'storeVariant'])->name('variants.store');
+            Route::get('/{product}/variants/{variant}', [CatalogController::class, 'showVariant'])->name('variants.show');
+            Route::patch('/{product}/variants/{variant}', [CatalogController::class, 'updateVariant'])->name('variants.update');
         });
     });
 });

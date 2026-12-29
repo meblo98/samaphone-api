@@ -28,9 +28,11 @@
 - Réalisé sur `feature/supplier-management` : fiches fournisseurs partagées dans le tenant, recherche, filtres et modification protégée par permissions shop.
 - Vérification ciblée : `php artisan test --compact tests/Feature/SupplierManagementTest.php` passe (6 tests, 26 assertions); Pint passe; Larastan passe (0 erreur).
 - Tests couvrent le partage inter-boutique, l’isolation tenant, les champs validés, le rôle inventory-manager et le refus aux caissiers.
-- Suite backend complète : 29 tests et 111 assertions passent; `vendor/bin/pint --dirty --format agent` passe; `vendor/bin/phpstan analyse --debug --no-progress` passe avec 0 erreur.
-- À faire : catalogue, appareils et IMEI, stock, achats et transactions.
+- Réalisé sur `feature/product-catalog` : marques, modèles produits, variantes, recherches, UUID publics, SKU unique par tenant et autorisations catalogue par rôle.
+- Vérification ciblée : `php artisan test --compact tests/Feature/ProductCatalogTest.php` passe (7 tests, 30 assertions); Pint passe; Larastan passe (0 erreur).
+- Suite backend complète : 36 tests et 141 assertions passent; Pint passe; Larastan passe avec 0 erreur. `route:list` montre 22 routes boutiques, clients, fournisseurs et catalogue.
+- À faire : intégration du catalogue, appareils et IMEI, stock, achats et transactions.
 
 ## Phases 3 à 5
 
-Les phases 3 à 5 restent à commencer. Le CRUD client est la première fonctionnalité commerciale; achats, ventes, échanges, paiements, reçus et tableau de bord restent à implémenter.
+Les phases 3 à 5 restent à commencer. Les clients, fournisseurs et catalogue sont implémentés; appareils, stock, achats, ventes, échanges, paiements, reçus et tableau de bord restent à construire.
