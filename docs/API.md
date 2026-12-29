@@ -42,6 +42,17 @@ La devise est imposée à `XOF` côté serveur. Les listes paginent et bornent `
 
 Les identifiants `{shop}` et `{customer}` sont des UUID publics. Le type est `individual` ou `reseller`; nom (2–160 caractères) requis, téléphone, email et adresse facultatifs. Les boutiques d’un tenant consultent la même fiche, sous réserve de leur membership et permission. La suppression physique n’est pas exposée.
 
+## Fournisseurs
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/suppliers` | `suppliers.view` | Liste paginée, recherche `q`, filtre `is_active` |
+| POST | `/shops/{shop}/suppliers` | `suppliers.create` | Crée une fiche dans le tenant actif; `201` |
+| GET | `/shops/{shop}/suppliers/{supplier}` | `suppliers.view` | Détail limité au tenant actif |
+| PATCH | `/shops/{shop}/suppliers/{supplier}` | `suppliers.update` | Met à jour les champs validés |
+
+Nom (2–160 caractères) requis; contact, téléphone, email et adresse facultatifs. Les UUID publics sont utilisés dans les URLs. Les boutiques du tenant partagent les fournisseurs; le rôle inventory-manager peut créer mais n’a pas le droit de modifier une fiche.
+
 ## Format et erreurs
 
 Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validation utilisent `422` et un objet `errors` par champ. Les autres statuts utilisés sont `401` (session absente), `403` (permission insuffisante), `404` (ressource inaccessible ou absente) et `429` (limite dépassée). Les erreurs n’incluent pas de détails SQL ou secrets.

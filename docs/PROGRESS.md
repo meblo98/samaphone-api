@@ -25,7 +25,11 @@
 - Réalisé sur `feature/customer-management` : fiches client partagées dans le tenant, types particulier/revendeur, recherche, filtres, activation/désactivation et lecture/modification protégées par permission shop.
 - Vérification ciblée : `php artisan test --compact tests/Feature/CustomerManagementTest.php` passe (6 tests, 29 assertions). Suite complète : 23 tests, 85 assertions; Pint passe; Larastan passe (0 erreur).
 - Tests couvrent le partage entre deux boutiques, l’isolation tenant, l’ignorance d’un `tenant_id` fourni, les droits caissier et les validations.
-- À faire : fournisseurs, catalogue, appareils et IMEI, stock, achats et transactions.
+- Réalisé sur `feature/supplier-management` : fiches fournisseurs partagées dans le tenant, recherche, filtres et modification protégée par permissions shop.
+- Vérification ciblée : `php artisan test --compact tests/Feature/SupplierManagementTest.php` passe (6 tests, 26 assertions); Pint passe; Larastan passe (0 erreur).
+- Tests couvrent le partage inter-boutique, l’isolation tenant, les champs validés, le rôle inventory-manager et le refus aux caissiers.
+- Suite backend complète : 29 tests et 111 assertions passent; `vendor/bin/pint --dirty --format agent` passe; `vendor/bin/phpstan analyse --debug --no-progress` passe avec 0 erreur.
+- À faire : catalogue, appareils et IMEI, stock, achats et transactions.
 
 ## Phases 3 à 5
 
