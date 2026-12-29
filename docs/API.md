@@ -53,12 +53,25 @@ Les identifiants `{shop}` et `{customer}` sont des UUID publics. Le type est `in
 
 Nom (2–160 caractères) requis; contact, téléphone, email et adresse facultatifs. Les UUID publics sont utilisés dans les URLs. Les boutiques du tenant partagent les fournisseurs; le rôle inventory-manager peut créer mais n’a pas le droit de modifier une fiche.
 
+## Catalogue
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET/POST | `/shops/{shop}/brands` | `catalog.view` / `catalog.create` | Liste paginée ou crée une marque |
+| PATCH | `/shops/{shop}/brands/{brand}` | `catalog.update` | Modifie ou désactive une marque |
+| GET/POST | `/shops/{shop}/products` | `catalog.view` / `catalog.create` | Liste ou crée un modèle produit |
+| GET/PATCH | `/shops/{shop}/products/{product}` | `catalog.view` / `catalog.update` | Détail avec variantes ou modification |
+| GET/POST | `/shops/{shop}/products/{product}/variants` | `catalog.view` / `catalog.create` | Liste ou ajoute une variante |
+| GET/PATCH | `/shops/{shop}/products/{product}/variants/{variant}` | `catalog.view` / `catalog.update` | Détail ou modification de variante |
+
+Les identifiants `brand_id` reçus pour lier un modèle sont des UUID publics vérifiés dans le tenant. Une variante peut préciser `storage_gb`, `color` et `sku`; le SKU est unique dans le tenant. Owner, manager et inventory-manager peuvent gérer le catalogue; seller et cashier ont la lecture seule.
+
 ## Format et erreurs
 
 Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validation utilisent `422` et un objet `errors` par champ. Les autres statuts utilisés sont `401` (session absente), `403` (permission insuffisante), `404` (ressource inaccessible ou absente) et `429` (limite dépassée). Les erreurs n’incluent pas de détails SQL ou secrets.
 
 ## Endpoints métier prévus
 
-Clients, fournisseurs, catalogue, appareils et historique IMEI, stock et mouvements, achats, ventes retail/wholesale, échanges, transactions, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
+Appareils et historique IMEI, stock et mouvements, achats, ventes retail/wholesale, échanges, transactions, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
 
 Le contrat OpenAPI reste à ajouter et valider; cette page décrit les routes réellement présentes à ce stade.

@@ -30,3 +30,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout des fiches fournisseur partagées entre boutiques d’un même tenant.
 - Ajout de la recherche, des filtres et des permissions distinctes de création et modification.
 - Ajout des tests de portée tenant et de matrice de permissions.
+
+## Catalogue
+
+- Ajout des marques, modèles produits et variantes partagés au niveau tenant.
+- Ajout des permissions catalogue par rôle, recherche, stockage/couleur et contrôle des SKU.
+- Ajout des tests des associations inter-tenant, du rôle vendeur et des doublons.
