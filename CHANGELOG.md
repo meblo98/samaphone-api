@@ -24,3 +24,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout des fiches client partagées entre boutiques d’un même tenant.
 - Ajout de la recherche, des filtres et de la modification protégés par permissions de boutique.
 - Ajout des tests d’isolation inter-tenant, de partage inter-boutique et de contrôle des permissions.
+
+## Fournisseurs
+
+- Ajout des fiches fournisseur partagées entre boutiques d’un même tenant.
+- Ajout de la recherche, des filtres et des permissions distinctes de création et modification.
+- Ajout des tests de portée tenant et de matrice de permissions.

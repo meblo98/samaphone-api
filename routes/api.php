@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\ShopController;
+use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -34,6 +35,13 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/', [CustomerController::class, 'store'])->name('store');
             Route::get('/{customer}', [CustomerController::class, 'show'])->name('show');
             Route::patch('/{customer}', [CustomerController::class, 'update'])->name('update');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/suppliers')->name('api.v1.shops.suppliers.')->group(function (): void {
+            Route::get('/', [SupplierController::class, 'index'])->name('index');
+            Route::post('/', [SupplierController::class, 'store'])->name('store');
+            Route::get('/{supplier}', [SupplierController::class, 'show'])->name('show');
+            Route::patch('/{supplier}', [SupplierController::class, 'update'])->name('update');
         });
     });
 });
