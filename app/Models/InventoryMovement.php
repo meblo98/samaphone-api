@@ -58,6 +58,12 @@ class InventoryMovement extends Model
         return $this->belongsTo(Shop::class, 'to_shop_id');
     }
 
+    /** @return BelongsTo<Transaction, $this> */
+    public function transaction(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class);
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

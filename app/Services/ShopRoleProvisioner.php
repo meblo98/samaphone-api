@@ -40,7 +40,7 @@ class ShopRoleProvisioner
         'inventory-manager' => [
             'shops.view', 'catalog.view', 'catalog.create', 'catalog.update', 'suppliers.view', 'suppliers.create',
             'devices.view', 'devices.create', 'devices.update',
-            'inventory.adjust', 'purchases.create', 'dashboard.view',
+            'inventory.adjust', 'purchases.create', 'transactions.view', 'dashboard.view',
         ],
     ];
 
