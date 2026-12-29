@@ -79,12 +79,23 @@ Les identifiants `brand_id` reçus pour lier un modèle sont des UUID publics v�
 
 L’IMEI contient 15 chiffres. Les appareils commencent au statut `in_stock`; les statuts prévus sont `in_stock`, `inspection`, `reserved`, `sold`, `returned` et `removed`. Les coûts sont des entiers XOF. La réutilisation d’un IMEI déjà historisé dans le tenant est refusée.
 
+## Inventaire
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/inventory` | `devices.view` | Quantités par variante et statut |
+| GET | `/shops/{shop}/inventory/movements` | `devices.view` | Historique paginé, filtre `movement_type` / `device_id` |
+| POST | `/shops/{shop}/inventory/transfers` | `inventory.adjust` | Transfère des appareils disponibles vers un shop du tenant |
+| POST | `/shops/{shop}/inventory/adjustments` | `inventory.adjust` | Place un appareil en inspection ou le remet en stock |
+
+Un transfert exige un membership actif aux boutiques source et destination. Il verrouille les appareils dans une transaction, vérifie qu’ils sont tous `in_stock`, change leur boutique et ajoute un mouvement avec les shops source/destination. Les ajustements autorisent uniquement les transitions `in_stock` ↔ `inspection`, exigent une raison et créent un mouvement avec les statuts avant/après.
+
 ## Format et erreurs
 
 Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validation utilisent `422` et un objet `errors` par champ. Les autres statuts utilisés sont `401` (session absente), `403` (permission insuffisante), `404` (ressource inaccessible ou absente) et `429` (limite dépassée). Les erreurs n’incluent pas de détails SQL ou secrets.
 
 ## Endpoints métier prévus
 
-Les transferts et ajustements de stock, achats, ventes retail/wholesale, échanges, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
+Les achats, ventes retail/wholesale, échanges, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
 
 Le contrat OpenAPI reste à ajouter et valider; cette page décrit les routes réellement présentes à ce stade.

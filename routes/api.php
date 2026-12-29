@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -70,6 +71,13 @@ Route::prefix('v1')->group(function (): void {
             Route::patch('/{device}', [DeviceController::class, 'update'])->name('update');
             Route::patch('/{device}/identifiers', [DeviceController::class, 'replaceIdentifiers'])->name('identifiers.update');
             Route::get('/{device}/history', [DeviceController::class, 'history'])->name('history');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/inventory')->name('api.v1.shops.inventory.')->group(function (): void {
+            Route::get('/', [InventoryController::class, 'summary'])->name('summary');
+            Route::get('/movements', [InventoryController::class, 'movements'])->name('movements.index');
+            Route::post('/transfers', [InventoryController::class, 'transfer'])->name('transfers.store');
+            Route::post('/adjustments', [InventoryController::class, 'adjust'])->name('adjustments.store');
         });
     });
 });
