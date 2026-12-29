@@ -36,3 +36,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout des marques, modèles produits et variantes partagés au niveau tenant.
 - Ajout des permissions catalogue par rôle, recherche, stockage/couleur et contrôle des SKU.
 - Ajout des tests des associations inter-tenant, du rôle vendeur et des doublons.
+
+## Appareils et IMEI
+
+- Ajout de l’enregistrement des appareils physiques, de leurs variantes, états, coûts et IMEI.
+- Ajout de l’unicité par tenant, de l’historique des IMEI remplacés et du mouvement initial atomique.
+- Ajout des filtres IMEI/statut et des tests d’isolation et de permissions.

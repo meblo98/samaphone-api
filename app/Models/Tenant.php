@@ -61,6 +61,24 @@ class Tenant extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+    /** @return HasMany<Device, $this> */
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
+    }
+
+    /** @return HasMany<DeviceIdentifier, $this> */
+    public function deviceIdentifiers(): HasMany
+    {
+        return $this->hasMany(DeviceIdentifier::class);
+    }
+
+    /** @return HasMany<InventoryMovement, $this> */
+    public function inventoryMovements(): HasMany
+    {
+        return $this->hasMany(InventoryMovement::class);
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {

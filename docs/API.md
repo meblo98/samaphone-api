@@ -66,12 +66,25 @@ Nom (2–160 caractères) requis; contact, téléphone, email et adresse faculta
 
 Les identifiants `brand_id` reçus pour lier un modèle sont des UUID publics vérifiés dans le tenant. Une variante peut préciser `storage_gb`, `color` et `sku`; le SKU est unique dans le tenant. Owner, manager et inventory-manager peuvent gérer le catalogue; seller et cashier ont la lecture seule.
 
+## Appareils et IMEI
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/devices` | `devices.view` | Liste filtrée par `q`, `imei`, `status`, `per_page` |
+| POST | `/shops/{shop}/devices` | `devices.create` | Enregistre l’appareil, ses IMEI et le mouvement initial; `201` |
+| GET | `/shops/{shop}/devices/{device}` | `devices.view` | Détail de l’appareil et identifiants |
+| PATCH | `/shops/{shop}/devices/{device}` | `devices.update` | Met à jour l’état physique |
+| PATCH | `/shops/{shop}/devices/{device}/identifiers` | `devices.update` | Remplace un ou deux IMEI avec historique |
+| GET | `/shops/{shop}/devices/{device}/history` | `devices.view` | IMEI ajoutés/retirés avec dates |
+
+L’IMEI contient 15 chiffres. Les appareils commencent au statut `in_stock`; les statuts prévus sont `in_stock`, `inspection`, `reserved`, `sold`, `returned` et `removed`. Les coûts sont des entiers XOF. La réutilisation d’un IMEI déjà historisé dans le tenant est refusée.
+
 ## Format et erreurs
 
 Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validation utilisent `422` et un objet `errors` par champ. Les autres statuts utilisés sont `401` (session absente), `403` (permission insuffisante), `404` (ressource inaccessible ou absente) et `429` (limite dépassée). Les erreurs n’incluent pas de détails SQL ou secrets.
 
 ## Endpoints métier prévus
 
-Appareils et historique IMEI, stock et mouvements, achats, ventes retail/wholesale, échanges, transactions, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
+Les transferts et ajustements de stock, achats, ventes retail/wholesale, échanges, paiements, créances, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
 
 Le contrat OpenAPI reste à ajouter et valider; cette page décrit les routes réellement présentes à ce stade.
