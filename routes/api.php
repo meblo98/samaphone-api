@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DeviceController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\PurchaseController;
+use App\Http\Controllers\Api\V1\RetailSaleController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use Illuminate\Support\Facades\Route;
@@ -85,6 +86,12 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/', [PurchaseController::class, 'index'])->name('index');
             Route::post('/', [PurchaseController::class, 'store'])->name('store');
             Route::get('/{purchase}', [PurchaseController::class, 'show'])->name('show');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/sales/retail')->name('api.v1.shops.sales.retail.')->group(function (): void {
+            Route::get('/', [RetailSaleController::class, 'index'])->name('index');
+            Route::post('/', [RetailSaleController::class, 'store'])->name('store');
+            Route::get('/{sale}', [RetailSaleController::class, 'show'])->name('show');
         });
     });
 });

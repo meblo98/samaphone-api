@@ -25,6 +25,10 @@ class TransactionResource extends JsonResource
                 'id' => $this->supplier->public_id,
                 'name' => $this->supplier->name,
             ]),
+            'customer' => $this->whenLoaded('customer', fn () => $this->customer === null ? null : [
+                'id' => $this->customer->public_id,
+                'name' => $this->customer->name,
+            ]),
             'counterparty_name' => $this->counterparty_name,
             'total_amount' => $this->total_amount,
             'notes' => $this->notes,
