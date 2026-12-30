@@ -476,7 +476,7 @@ paths:
       operationId: listDevices
       parameters:
         - { name: q, in: query, schema: { type: string, maxLength: 100 } }
-        - { name: imei, in: query, schema: { type: string, pattern: '^\d{15}$', description: 15 chiffres avec checksum Luhn valide } }
+        - { name: imei, in: query, schema: { type: string, pattern: '^\d{15}$', description: 15 chiffres; le serveur rejette les checksums Luhn invalides } }
         - { name: status, in: query, schema: { type: string, enum: [in_stock, inspection, reserved, sold, returned, removed] } }
         - $ref: '#/components/parameters/PerPage'
       responses:
@@ -545,7 +545,7 @@ paths:
                   type: array
                   minItems: 1
                   maxItems: 2
-                  items: { type: string, pattern: '^\d{15}$', description: 15 chiffres avec checksum Luhn valide }
+                  items: { type: string, pattern: '^\d{15}$', description: 15 chiffres; le serveur rejette les checksums Luhn invalides }
       responses:
         '200': { description: IMEI remplacés, anciens identifiants conservés dans l’historique }
         '422': { $ref: '#/components/responses/ValidationError' }
@@ -823,7 +823,7 @@ paths:
                       product_variant_id: { type: string, format: uuid }
                       condition: { type: string, enum: [new, excellent, good, fair, damaged] }
                       acquisition_value: { $ref: '#/components/schemas/XofAmount' }
-                      imeis: { type: array, minItems: 1, maxItems: 2, items: { type: string, pattern: '^\d{15}$', description: 15 chiffres avec checksum Luhn valide } }
+                      imeis: { type: array, minItems: 1, maxItems: 2, items: { type: string, pattern: '^\d{15}$', description: 15 chiffres; le serveur rejette les checksums Luhn invalides } }
                 outgoing_items:
                   type: array
                   maxItems: 100
@@ -1183,7 +1183,7 @@ components:
         product_variant_id: { type: string, format: uuid }
         condition: { type: string, enum: [new, excellent, good, fair, damaged] }
         purchase_cost: { $ref: '#/components/schemas/XofAmount' }
-        imeis: { type: array, minItems: 1, maxItems: 2, items: { type: string, pattern: '^\d{15}$', description: 15 chiffres avec checksum Luhn valide } }
+        imeis: { type: array, minItems: 1, maxItems: 2, items: { type: string, pattern: '^\d{15}$', description: 15 chiffres; le serveur rejette les checksums Luhn invalides } }
     Device:
       type: object
       properties:
@@ -1206,7 +1206,7 @@ components:
         product_variant_id: { type: string, format: uuid }
         condition: { type: string, enum: [new, excellent, good, fair, damaged] }
         purchase_cost: { $ref: '#/components/schemas/XofAmount' }
-        imeis: { type: array, minItems: 1, maxItems: 2, items: { type: string, pattern: '^\d{15}$', description: 15 chiffres avec checksum Luhn valide } }
+        imeis: { type: array, minItems: 1, maxItems: 2, items: { type: string, pattern: '^\d{15}$', description: 15 chiffres; le serveur rejette les checksums Luhn invalides } }
     Transaction:
       type: object
       properties:
