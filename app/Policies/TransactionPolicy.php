@@ -50,6 +50,11 @@ class TransactionPolicy
         return $this->hasShopMembership($user, $shop) && $user->can('exchanges.create');
     }
 
+    public function viewDashboard(User $user, Shop $shop): bool
+    {
+        return $this->hasShopMembership($user, $shop) && $user->can('dashboard.view');
+    }
+
     public function viewPayments(User $user, Shop $shop): bool
     {
         return $this->hasShopMembership($user, $shop) && $user->can('payments.view');

@@ -49,13 +49,21 @@
 - Réalisé sur `feature/phone-exchange` : échanges multi-appareils dans les deux sens, calcul du complément XOF, créance client ou décaissement boutique, état d’entrée en stock/inspection, reprise d’un appareil déjà vendu sur son enregistrement existant, mouvements et idempotence.
 - Vérification ciblée échange : 7 tests, 46 assertions couvrant les deux sens du solde, l’équilibre, l’IMEI historisé, le rollback, l’idempotence et l’isolation client.
 - Vérification complète après échange : 73 tests, 365 assertions; Pint passe; Larastan passe (0 erreur); `route:list` montre 47 routes shop-scoped; `git diff --check` passe.
-- Intégration locale prévue après commit de `feature/phone-exchange`; aucun push distant.
+- Intégrée dans `develop` par `798a426` (commit de fonctionnalité `7ce6551`); aucun push distant.
 - À faire : remboursements/retours, annulation compensatoire, reçus et audit.
 
 ### Documentation API
 
 - Réalisé sur `feature/api-documentation` : contrat OpenAPI 3.1 dans `docs/openapi.yaml` couvrant les routes `/api/v1` actuellement exposées, la session SPA Sanctum, le contexte tenant/boutique, les payloads métier, les erreurs et l’idempotence.
-- Vérification réelle : PyYAML parse le contrat; toutes les références locales et variables de chemin sont résolues; 52 operationIds uniques correspondent exactement aux 52 paires méthode/route Laravel.
-- Intégration locale prévue après commit de `feature/api-documentation`; aucun push distant.
+- Vérification réelle avant tableau de bord : PyYAML parse le contrat; toutes les références locales et variables de chemin sont résolues; 52 operationIds uniques correspondaient aux routes actives.
+- Intégrée dans `develop` par `7025613` (commit de fonctionnalité `42435df`); aucun push distant.
 
-Les phases 4 et 5 restent à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale, échanges et paiements/créances sont implémentés; remboursements, reçus, tableau de bord et intégration frontend restent à construire.
+### Tableau de bord
+
+- Réalisé sur `feature/dashboard` : route shop-scoped protégée par `dashboard.view`, indicateurs XOF et stock du jour, créances ouvertes, et huit transactions récentes au maximum.
+- La valeur des sorties d’échange est comptée comme chiffre d’affaires; le complément financier reste présenté séparément.
+- Vérification ciblée dashboard : 4 tests, 19 assertions; suite backend complète : 77 tests, 384 assertions; Pint passe; Larastan passe (0 erreur).
+- `route:list` confirme 48 routes shop-scoped; le contrat OpenAPI parse, toutes ses références et paramètres sont valides et ses 53 opérations correspondent aux 53 paires méthode/route API.
+- Intégration locale prévue après commit de `feature/dashboard`; aucun push distant.
+
+La phase 4 frontend reste à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale, échanges, paiements/créances et tableau de bord sont implémentés; remboursements, reçus, audit et intégration frontend restent à construire.
