@@ -1,0 +1,1161 @@
+openapi: 3.1.0
+info:
+  title: SamaPhone Pro API
+  version: 1.0.0
+  description: >-
+    API REST du MVP SamaPhone Pro. Les montants sont des entiers en XOF. Les
+    opérations financières sont validées côté serveur, isolées par tenant et
+    boutique et idempotentes lorsqu'elles créent une transaction ou un paiement.
+    Le client SPA commence sa session avec GET /sanctum/csrf-cookie puis envoie
+    les cookies et l'en-tête X-XSRF-TOKEN pour les requêtes mutantes.
+servers:
+  - url: /api/v1
+    description: API versionnée
+security:
+  - sessionCookie: []
+tags:
+  - name: Health
+  - name: Auth
+  - name: Shops
+  - name: Customers
+  - name: Suppliers
+  - name: Catalog
+  - name: Devices
+  - name: Inventory
+  - name: Purchases
+  - name: Retail sales
+  - name: Wholesale sales
+  - name: Exchanges
+  - name: Payments
+  - name: Receivables
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: API disponible
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status: { type: string, const: ok }
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      security: []
+      description: Crée le propriétaire, son tenant et sa première boutique.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation, tenant_name, shop_name]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 160 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 12, writeOnly: true }
+                password_confirmation: { type: string, writeOnly: true }
+                tenant_name: { type: string, minLength: 2, maxLength: 160 }
+                shop_name: { type: string, minLength: 2, maxLength: 160 }
+                shop_address: { type: [string, 'null'], maxLength: 255 }
+                timezone: { type: string, default: Africa/Dakar }
+      responses:
+        '201': { description: Compte et boutique créés, session ouverte, content: { application/json: { schema: { $ref: '#/components/schemas/UserResponse' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { description: Limite d’inscription dépassée }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      security: []
+      description: >-
+        Avant l'appel, obtenir un cookie CSRF depuis /sanctum/csrf-cookie. La
+        session Sanctum est conservée dans un cookie HttpOnly.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, writeOnly: true }
+      responses:
+        '200': { description: Session ouverte, content: { application/json: { schema: { $ref: '#/components/schemas/UserResponse' } } } }
+        '422': { description: Identifiants incorrects ou champs invalides }
+        '429': { description: Limite de connexion dépassée }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      operationId: currentUser
+      responses:
+        '200': { description: Utilisateur courant, content: { application/json: { schema: { $ref: '#/components/schemas/UserResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      responses:
+        '204': { description: Session fermée }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /shops:
+    get:
+      tags: [Shops]
+      operationId: listShops
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Boutiques accessibles dans le tenant, content: { application/json: { schema: { $ref: '#/components/schemas/ShopCollection' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Shops]
+      operationId: createShop
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 160 }
+                address: { type: [string, 'null'], maxLength: 255 }
+                timezone: { type: string, default: Africa/Dakar }
+      responses:
+        '201': { description: Boutique créée, content: { application/json: { schema: { $ref: '#/components/schemas/ShopResponse' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Shops]
+      operationId: getShop
+      responses:
+        '200': { description: Boutique, content: { application/json: { schema: { $ref: '#/components/schemas/ShopResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/customers:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Customers]
+      operationId: listCustomers
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: type
+          in: query
+          schema: { type: string, enum: [individual, reseller] }
+        - name: is_active
+          in: query
+          schema: { type: boolean }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Clients paginés, content: { application/json: { schema: { $ref: '#/components/schemas/CustomerCollection' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Customers]
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerInput' }
+      responses:
+        '201': { description: Client créé, content: { application/json: { schema: { $ref: '#/components/schemas/CustomerResponse' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/customers/{customer}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: customer
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Customers]
+      operationId: getCustomer
+      responses:
+        '200': { description: Client, content: { application/json: { schema: { $ref: '#/components/schemas/CustomerResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Customers]
+      operationId: updateCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerPatch' }
+      responses:
+        '200': { description: Client mis à jour, content: { application/json: { schema: { $ref: '#/components/schemas/CustomerResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/suppliers:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Suppliers]
+      operationId: listSuppliers
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: is_active, in: query, schema: { type: boolean } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Fournisseurs paginés, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierCollection' } } } }
+    post:
+      tags: [Suppliers]
+      operationId: createSupplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupplierInput' }
+      responses:
+        '201': { description: Fournisseur créé, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierResponse' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/suppliers/{supplier}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: supplier
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Suppliers]
+      operationId: getSupplier
+      responses:
+        '200': { description: Fournisseur, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Suppliers]
+      operationId: updateSupplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupplierPatch' }
+      responses:
+        '200': { description: Fournisseur mis à jour, content: { application/json: { schema: { $ref: '#/components/schemas/SupplierResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/brands:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Catalog]
+      operationId: listBrands
+      parameters: [{ $ref: '#/components/parameters/PerPage' }]
+      responses:
+        '200': { description: Marques paginées, content: { application/json: { schema: { $ref: '#/components/schemas/BrandCollection' } } } }
+    post:
+      tags: [Catalog]
+      operationId: createBrand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: { type: string, minLength: 2, maxLength: 120 }
+      responses:
+        '201': { description: Marque créée }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/brands/{brand}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: brand
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Catalog]
+      operationId: updateBrand
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 120 }
+                is_active: { type: boolean }
+      responses:
+        '200': { description: Marque mise à jour }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/products:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Catalog]
+      operationId: listProducts
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Modèles paginés, content: { application/json: { schema: { $ref: '#/components/schemas/ProductCollection' } } } }
+    post:
+      tags: [Catalog]
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [brand_id, name]
+              properties:
+                brand_id: { type: string, format: uuid }
+                name: { type: string, minLength: 2, maxLength: 160 }
+                model_number: { type: [string, 'null'], maxLength: 80 }
+      responses:
+        '201': { description: Modèle créé }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/products/{product}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: product
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Catalog]
+      operationId: getProduct
+      responses:
+        '200': { description: Modèle et variantes }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Catalog]
+      operationId: updateProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, minLength: 2, maxLength: 160 }
+                model_number: { type: [string, 'null'], maxLength: 80 }
+                is_active: { type: boolean }
+      responses:
+        '200': { description: Modèle mis à jour }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/products/{product}/variants:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: product
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Catalog]
+      operationId: listVariants
+      parameters: [{ $ref: '#/components/parameters/PerPage' }]
+      responses:
+        '200': { description: Variantes paginées }
+    post:
+      tags: [Catalog]
+      operationId: createVariant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VariantInput' }
+      responses:
+        '201': { description: Variante créée }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/products/{product}/variants/{variant}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: product
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: variant
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Catalog]
+      operationId: getVariant
+      responses:
+        '200': { description: Variante }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Catalog]
+      operationId: updateVariant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VariantInput' }
+      responses:
+        '200': { description: Variante mise à jour }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/devices:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Devices]
+      operationId: listDevices
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: imei, in: query, schema: { type: string, pattern: '^\\d{15}$' } }
+        - { name: status, in: query, schema: { type: string, enum: [in_stock, inspection, reserved, sold, returned, removed] } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Appareils paginés, content: { application/json: { schema: { $ref: '#/components/schemas/DeviceCollection' } } } }
+    post:
+      tags: [Devices]
+      operationId: createDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeviceInput' }
+      responses:
+        '201': { description: Appareil créé }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/devices/{device}:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: device
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Devices]
+      operationId: getDevice
+      responses:
+        '200': { description: Appareil et IMEI, content: { application/json: { schema: { $ref: '#/components/schemas/DeviceResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Devices]
+      operationId: updateDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                condition: { type: string, enum: [new, excellent, good, fair, damaged] }
+      responses:
+        '200': { description: Appareil mis à jour }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/devices/{device}/identifiers:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: device
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Devices]
+      operationId: replaceDeviceImeis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [imeis]
+              properties:
+                imeis:
+                  type: array
+                  minItems: 1
+                  maxItems: 2
+                  items: { type: string, pattern: '^\\d{15}$' }
+      responses:
+        '200': { description: IMEI remplacés, anciens identifiants conservés dans l’historique }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/devices/{device}/history:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: device
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Devices]
+      operationId: deviceHistory
+      responses:
+        '200': { description: Historique des IMEI }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/inventory:
+    get:
+      tags: [Inventory]
+      operationId: inventorySummary
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+      responses:
+        '200': { description: Quantités par variante et statut }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /shops/{shop}/inventory/movements:
+    get:
+      tags: [Inventory]
+      operationId: inventoryMovements
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - { name: movement_type, in: query, schema: { type: string } }
+        - { name: device_id, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Mouvements paginés }
+
+  /shops/{shop}/inventory/transfers:
+    post:
+      tags: [Inventory]
+      operationId: transferInventory
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [destination_shop_id, device_ids]
+              properties:
+                destination_shop_id: { type: string, format: uuid }
+                device_ids: { type: array, minItems: 1, maxItems: 100, items: { type: string, format: uuid } }
+      responses:
+        '200': { description: Appareils transférés }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/inventory/adjustments:
+    post:
+      tags: [Inventory]
+      operationId: adjustInventoryStatus
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, target_status, reason]
+              properties:
+                device_id: { type: string, format: uuid }
+                target_status: { type: string, enum: [in_stock, inspection] }
+                reason: { type: string, minLength: 3, maxLength: 500 }
+      responses:
+        '201': { description: Mouvement d’ajustement créé }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/purchases:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Purchases]
+      operationId: listPurchases
+      parameters:
+        - { name: supplier_id, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Achats paginés, content: { application/json: { schema: { $ref: '#/components/schemas/TransactionCollection' } } } }
+    post:
+      tags: [Purchases]
+      operationId: createPurchase
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [items]
+              properties:
+                supplier_id: { type: [string, 'null'], format: uuid }
+                counterparty_name: { type: [string, 'null'], minLength: 2, maxLength: 160 }
+                notes: { type: [string, 'null'], maxLength: 2000 }
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items: { $ref: '#/components/schemas/PurchaseItemInput' }
+      responses:
+        '201': { description: Achat confirmé, content: { application/json: { schema: { $ref: '#/components/schemas/TransactionResponse' } } } }
+        '200': { description: Retry idempotent }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/purchases/{purchase}:
+    get:
+      tags: [Purchases]
+      operationId: getPurchase
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - { name: purchase, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Achat et appareils }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/sales/retail:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Retail sales]
+      operationId: listRetailSales
+      parameters:
+        - { name: customer_id, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Ventes paginées, content: { application/json: { schema: { $ref: '#/components/schemas/TransactionCollection' } } } }
+    post:
+      tags: [Retail sales]
+      operationId: createRetailSale
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [device_id, selling_price]
+              properties:
+                device_id: { type: string, format: uuid }
+                customer_id: { type: [string, 'null'], format: uuid }
+                selling_price: { $ref: '#/components/schemas/XofAmount' }
+                discount_amount: { $ref: '#/components/schemas/XofAmount' }
+                due_at: { type: [string, 'null'], format: date }
+                notes: { type: [string, 'null'], maxLength: 2000 }
+      responses:
+        '201': { description: Vente confirmée, content: { application/json: { schema: { $ref: '#/components/schemas/TransactionResponse' } } } }
+        '200': { description: Retry idempotent }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/sales/retail/{sale}:
+    get:
+      tags: [Retail sales]
+      operationId: getRetailSale
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - { name: sale, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Vente retail et appareil }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/sales/wholesale:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Wholesale sales]
+      operationId: listWholesaleSales
+      parameters:
+        - { name: customer_id, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Ventes paginées, content: { application/json: { schema: { $ref: '#/components/schemas/TransactionCollection' } } } }
+    post:
+      tags: [Wholesale sales]
+      operationId: createWholesaleSale
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_id, items]
+              properties:
+                customer_id: { type: string, format: uuid }
+                due_at: { type: [string, 'null'], format: date }
+                notes: { type: [string, 'null'], maxLength: 2000 }
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [device_id, selling_price]
+                    properties:
+                      device_id: { type: string, format: uuid }
+                      selling_price: { $ref: '#/components/schemas/XofAmount' }
+                      discount_amount: { $ref: '#/components/schemas/XofAmount' }
+      responses:
+        '201': { description: Vente en gros confirmée }
+        '200': { description: Retry idempotent }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/sales/wholesale/{sale}:
+    get:
+      tags: [Wholesale sales]
+      operationId: getWholesaleSale
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - { name: sale, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Vente en gros et appareils }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/exchanges:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Exchanges]
+      operationId: listExchanges
+      parameters:
+        - { name: customer_id, in: query, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Échanges paginés, content: { application/json: { schema: { $ref: '#/components/schemas/TransactionCollection' } } } }
+    post:
+      tags: [Exchanges]
+      operationId: createExchange
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_id]
+              properties:
+                customer_id: { type: string, format: uuid }
+                incoming_items:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [product_variant_id, condition, acquisition_value, imeis]
+                    properties:
+                      product_variant_id: { type: string, format: uuid }
+                      condition: { type: string, enum: [new, excellent, good, fair, damaged] }
+                      acquisition_value: { $ref: '#/components/schemas/XofAmount' }
+                      imeis: { type: array, minItems: 1, maxItems: 2, items: { type: string, pattern: '^\\d{15}$' } }
+                outgoing_items:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [device_id, selling_price]
+                    properties:
+                      device_id: { type: string, format: uuid }
+                      selling_price: { $ref: '#/components/schemas/XofAmount' }
+                due_at: { type: [string, 'null'], format: date }
+                notes: { type: [string, 'null'], maxLength: 2000 }
+      responses:
+        '201': { description: Échange confirmé, content: { application/json: { schema: { $ref: '#/components/schemas/TransactionResponse' } } } }
+        '200': { description: Retry idempotent }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/exchanges/{exchange}:
+    get:
+      tags: [Exchanges]
+      operationId: getExchange
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - { name: exchange, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Échange et appareils entrants/sortants }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/transactions/{transaction}/payments:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: transaction
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Payments]
+      operationId: listPayments
+      parameters:
+        - { name: direction, in: query, schema: { type: string, enum: [in, out] } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Paiements paginés }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Payments]
+      operationId: createPayment
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount, method]
+              properties:
+                amount: { type: integer, minimum: 1, maximum: 100000000000 }
+                method: { type: string, enum: [cash, wave, orange_money, bank_transfer, other] }
+                external_reference: { type: [string, 'null'], maxLength: 160 }
+      responses:
+        '201': { description: Règlement enregistré }
+        '200': { description: Retry idempotent }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/receivables:
+    get:
+      tags: [Receivables]
+      operationId: listReceivables
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - { name: customer_id, in: query, schema: { type: string, format: uuid } }
+        - { name: status, in: query, schema: { type: string, enum: [open, paid] } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Créances paginées }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: samaphone-pro-api-session
+      description: Cookie de session SPA Sanctum; le navigateur le gère avec credentials.
+  parameters:
+    TenantId:
+      name: X-Tenant-ID
+      in: header
+      required: true
+      description: UUID public d’un tenant dont l’utilisateur est membre.
+      schema: { type: string, format: uuid }
+    ShopId:
+      name: shop
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    PerPage:
+      name: per_page
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Clé opaque de 16 à 128 caractères; les retries gardent le même corps.
+      schema: { type: string, minLength: 16, maxLength: 128 }
+  responses:
+    Unauthorized:
+      description: Session absente ou expirée
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Permission shop insuffisante
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Ressource absente ou non accessible dans ce tenant/boutique
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Clé d’idempotence déjà utilisée avec un autre contenu
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ValidationError:
+      description: Une ou plusieurs validations serveur ont échoué
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ValidationError' }
+  schemas:
+    Error:
+      type: object
+      properties:
+        message: { type: string }
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+    XofAmount:
+      type: integer
+      minimum: 0
+      maximum: 100000000000
+      description: Montant en franc CFA, stocké et transmis sans décimale.
+    User:
+      type: object
+      required: [id, name, email, tenants]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        tenants:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string }
+              role: { type: string, nullable: true }
+    UserResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/User' }
+    Shop:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        address: { type: [string, 'null'] }
+        timezone: { type: string }
+        currency: { type: string, const: XOF }
+        is_active: { type: boolean }
+        created_at: { type: [string, 'null'], format: date-time }
+    ShopResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/Shop' }
+    ShopCollection:
+      allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
+    Customer:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        type: { type: string, enum: [individual, reseller] }
+        phone: { type: [string, 'null'] }
+        email: { type: [string, 'null'], format: email }
+        address: { type: [string, 'null'] }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    CustomerInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 160 }
+        type: { type: string, enum: [individual, reseller], default: individual }
+        phone: { type: [string, 'null'], maxLength: 32 }
+        email: { type: [string, 'null'], format: email }
+        address: { type: [string, 'null'], maxLength: 255 }
+    CustomerPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 160 }
+        type: { type: string, enum: [individual, reseller] }
+        phone: { type: [string, 'null'], maxLength: 32 }
+        email: { type: [string, 'null'], format: email }
+        address: { type: [string, 'null'], maxLength: 255 }
+        is_active: { type: boolean }
+    CustomerResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/Customer' }
+    CustomerCollection:
+      allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
+    Supplier:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        contact_name: { type: [string, 'null'] }
+        phone: { type: [string, 'null'] }
+        email: { type: [string, 'null'], format: email }
+        address: { type: [string, 'null'] }
+        is_active: { type: boolean }
+    SupplierInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 160 }
+        contact_name: { type: [string, 'null'], maxLength: 120 }
+        phone: { type: [string, 'null'], maxLength: 32 }
+        email: { type: [string, 'null'], format: email }
+        address: { type: [string, 'null'], maxLength: 255 }
+    SupplierPatch:
+      type: object
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 2, maxLength: 160 }
+        contact_name: { type: [string, 'null'], maxLength: 120 }
+        phone: { type: [string, 'null'], maxLength: 32 }
+        email: { type: [string, 'null'], format: email }
+        address: { type: [string, 'null'], maxLength: 255 }
+        is_active: { type: boolean }
+    SupplierResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/Supplier' }
+    SupplierCollection:
+      allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
+    VariantInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        storage_gb: { type: [integer, 'null'], minimum: 1 }
+        color: { type: [string, 'null'], maxLength: 80 }
+        sku: { type: [string, 'null'], maxLength: 80 }
+        wholesale_price: { $ref: '#/components/schemas/XofAmount' }
+        is_active: { type: boolean }
+    BrandCollection:
+      allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
+    ProductCollection:
+      allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
+    DeviceInput:
+      type: object
+      required: [product_variant_id, condition, purchase_cost, imeis]
+      properties:
+        product_variant_id: { type: string, format: uuid }
+        condition: { type: string, enum: [new, excellent, good, fair, damaged] }
+        purchase_cost: { $ref: '#/components/schemas/XofAmount' }
+        imeis: { type: array, minItems: 1, maxItems: 2, items: { type: string, pattern: '^\\d{15}$' } }
+    Device:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [in_stock, inspection, reserved, sold, returned, removed] }
+        condition: { type: string, enum: [new, excellent, good, fair, damaged] }
+        purchase_cost: { $ref: '#/components/schemas/XofAmount' }
+        product_variant: { type: object }
+        imeis: { type: array, items: { type: object } }
+    DeviceResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/Device' }
+    DeviceCollection:
+      allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
+    PurchaseItemInput:
+      type: object
+      required: [product_variant_id, condition, purchase_cost, imeis]
+      properties:
+        product_variant_id: { type: string, format: uuid }
+        condition: { type: string, enum: [new, excellent, good, fair, damaged] }
+        purchase_cost: { $ref: '#/components/schemas/XofAmount' }
+        imeis: { type: array, minItems: 1, maxItems: 2, items: { type: string, pattern: '^\\d{15}$' } }
+    Transaction:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [purchase, retail_sale, wholesale_sale, exchange] }
+        status: { type: string, enum: [draft, confirmed, cancelled] }
+        payment_status: { type: string, enum: [unpaid, partial, paid] }
+        customer: { type: [object, 'null'] }
+        supplier: { type: [object, 'null'] }
+        subtotal_amount: { $ref: '#/components/schemas/XofAmount' }
+        discount_amount: { $ref: '#/components/schemas/XofAmount' }
+        incoming_amount: { $ref: '#/components/schemas/XofAmount' }
+        outgoing_amount: { $ref: '#/components/schemas/XofAmount' }
+        balance_direction: { type: string, enum: [none, customer_owes, shop_owes, even] }
+        total_amount: { $ref: '#/components/schemas/XofAmount' }
+        notes: { type: [string, 'null'] }
+        occurred_at: { type: string, format: date-time }
+        confirmed_at: { type: [string, 'null'], format: date-time }
+        items: { type: array, items: { type: object } }
+    TransactionResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/Transaction' }
+    TransactionCollection:
+      allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
+    Payment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        transaction_id: { type: string, format: uuid }
+        direction: { type: string, enum: [in, out] }
+        method: { type: string, enum: [cash, wave, orange_money, bank_transfer, other] }
+        amount: { $ref: '#/components/schemas/XofAmount' }
+        external_reference: { type: [string, 'null'] }
+        paid_at: { type: string, format: date-time }
+    Receivable:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        original_amount: { $ref: '#/components/schemas/XofAmount' }
+        outstanding_amount: { $ref: '#/components/schemas/XofAmount' }
+        status: { type: string, enum: [open, paid] }
+        due_at: { type: [string, 'null'], format: date-time }
+        closed_at: { type: [string, 'null'], format: date-time }
+    PaginatedCollection:
+      type: object
+      properties:
+        data: { type: array, items: {} }
+        links: { type: object }
+        meta:
+          type: object
+          properties:
+            current_page: { type: integer }
+            last_page: { type: integer }
+            per_page: { type: integer }
+            total: { type: integer }

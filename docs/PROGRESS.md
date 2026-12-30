@@ -7,7 +7,7 @@
 - Réalisé : dépôt Git indépendant, branches `main`, `develop`, `feature/project-configuration`; `.env` ignoré par Git.
 - Vérification réelle : `vendor/bin/pest --compact` et `php artisan test --compact` passent (3 tests, 4 assertions); Pint passe; Larastan passe avec `--debug` (0 erreur, le worker parallèle ne peut pas ouvrir de socket dans le bac à sable); `composer audit` ne relève aucun avis; `docker compose config --quiet` passe.
 - Limite vérifiée : le daemon Docker répond `permission denied` sur `/var/run/docker.sock`, donc aucune image/service n’a été lancée. Le frontend n’a pas encore de lockfile à cause du registre npm inaccessible.
-- À faire : autres migrations métier, schéma OpenAPI, installation frontend et démarrage Docker réel.
+- À faire : autres migrations métier, installation frontend et démarrage Docker réel.
 
 ## Phase 1 — fondations de sécurité (en cours)
 
@@ -51,5 +51,11 @@
 - Vérification complète après échange : 73 tests, 365 assertions; Pint passe; Larastan passe (0 erreur); `route:list` montre 47 routes shop-scoped; `git diff --check` passe.
 - Intégration locale prévue après commit de `feature/phone-exchange`; aucun push distant.
 - À faire : remboursements/retours, annulation compensatoire, reçus et audit.
+
+### Documentation API
+
+- Réalisé sur `feature/api-documentation` : contrat OpenAPI 3.1 dans `docs/openapi.yaml` couvrant les routes `/api/v1` actuellement exposées, la session SPA Sanctum, le contexte tenant/boutique, les payloads métier, les erreurs et l’idempotence.
+- Vérification réelle : PyYAML parse le contrat; toutes les références locales et variables de chemin sont résolues; 52 operationIds uniques correspondent exactement aux 52 paires méthode/route Laravel.
+- Intégration locale prévue après commit de `feature/api-documentation`; aucun push distant.
 
 Les phases 4 et 5 restent à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale, échanges et paiements/créances sont implémentés; remboursements, reçus, tableau de bord et intégration frontend restent à construire.

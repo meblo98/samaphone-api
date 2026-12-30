@@ -170,4 +170,4 @@ Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validat
 
 Les remboursements, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
 
-Le contrat OpenAPI reste à ajouter et valider; cette page décrit les routes réellement présentes à ce stade.
+Le contrat OpenAPI 3.1 correspondant aux routes actives est dans [openapi.yaml](openapi.yaml). La source suit les contrôleurs et validations présents; les remboursements, reçus, tableau de bord et audit y seront ajoutés lorsqu’ils seront implémentés.
