@@ -101,7 +101,7 @@ Les identifiants `brand_id` reçus pour lier un modèle sont des UUID publics v�
 | PATCH | `/shops/{shop}/devices/{device}/identifiers` | `devices.update` | Remplace un ou deux IMEI avec historique |
 | GET | `/shops/{shop}/devices/{device}/history` | `devices.view` | IMEI ajoutés/retirés avec dates |
 
-L’IMEI contient 15 chiffres. Les appareils commencent au statut `in_stock`; les statuts prévus sont `in_stock`, `inspection`, `reserved`, `sold`, `returned` et `removed`. Les coûts sont des entiers XOF. La réutilisation d’un IMEI déjà historisé dans le tenant est refusée.
+Un IMEI saisi ou recherché par API contient 15 chiffres et doit passer son checksum Luhn. Le serveur vérifie cette règle à l’enregistrement, l’achat, l’échange, au remplacement d’identifiants et à la recherche exacte; le contrôle ne dépend donc pas du navigateur. Les appareils commencent au statut `in_stock`; les statuts prévus sont `in_stock`, `inspection`, `reserved`, `sold`, `returned` et `removed`. Les coûts sont des entiers XOF. La réutilisation d’un IMEI déjà historisé dans le tenant est refusée.
 
 ## Inventaire
 
@@ -161,7 +161,7 @@ Un transfert exige un membership actif aux boutiques source et destination. Il v
     "product_variant_id": "uuid-variante",
     "condition": "good",
     "acquisition_value": 150000,
-    "imeis": ["356789012345678"]
+    "imeis": ["490154203237518"]
   }],
   "outgoing_items": [{
     "device_id": "uuid-appareil-en-stock",

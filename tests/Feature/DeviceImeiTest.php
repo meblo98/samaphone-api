@@ -36,7 +36,7 @@ test('registering a device stores one or two IMEIs and a product snapshot', func
             'product_variant_id' => $variant->public_id,
             'condition' => 'new',
             'purchase_cost' => 250000,
-            'imeis' => ['356789012345678', '356789012345679'],
+            'imeis' => ['567890123456781', '567890123456799'],
         ]);
 
     $response->assertCreated()
@@ -70,7 +70,7 @@ test('IMEIs are unique within a tenant but can exist in separate tenants', funct
         'product_variant_id' => $variant->public_id,
         'condition' => 'good',
         'purchase_cost' => 150000,
-        'imeis' => ['356789012345678'],
+        'imeis' => ['567890123456781'],
     ];
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
@@ -100,14 +100,14 @@ test('replacing IMEIs retains released values in device history', function () {
             'product_variant_id' => $variant->public_id,
             'condition' => 'good',
             'purchase_cost' => 120000,
-            'imeis' => ['356789012345678', '356789012345679'],
+            'imeis' => ['567890123456781', '567890123456799'],
         ])
         ->assertCreated();
     $deviceId = $created->json('data.id');
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
         ->patchJson('/api/v1/shops/'.$shop->public_id.'/devices/'.$deviceId.'/identifiers', [
-            'imeis' => ['356789012345678', '356789012345680'],
+            'imeis' => ['567890123456781', '567890123456807'],
         ])
         ->assertOk()
         ->assertJsonCount(3, 'data.imeis');
@@ -121,7 +121,14 @@ test('replacing IMEIs retains released values in device history', function () {
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
         ->patchJson('/api/v1/shops/'.$shop->public_id.'/devices/'.$deviceId.'/identifiers', [
-            'imeis' => ['356789012345679'],
+            'imeis' => ['490154203237517'],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['imeis.0']);
+
+    $this->withHeader('X-Tenant-ID', $tenant->public_id)
+        ->patchJson('/api/v1/shops/'.$shop->public_id.'/devices/'.$deviceId.'/identifiers', [
+            'imeis' => ['567890123456799'],
         ])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['imeis.0']);
@@ -135,15 +142,20 @@ test('inventory search matches exact IMEI and status filters', function () {
             'product_variant_id' => $variant->public_id,
             'condition' => 'excellent',
             'purchase_cost' => 310000,
-            'imeis' => ['356789012345678'],
+            'imeis' => ['567890123456781'],
         ])
         ->assertCreated();
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
-        ->getJson('/api/v1/shops/'.$shop->public_id.'/devices?imei=356789012345678&status=in_stock')
+        ->getJson('/api/v1/shops/'.$shop->public_id.'/devices?imei=567890123456781&status=in_stock')
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $created->json('data.id'));
+
+    $this->withHeader('X-Tenant-ID', $tenant->public_id)
+        ->getJson('/api/v1/shops/'.$shop->public_id.'/devices?imei=490154203237517')
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['imei']);
 });
 
 test('sellers can inspect devices but cannot register or update one', function () {
@@ -158,7 +170,7 @@ test('sellers can inspect devices but cannot register or update one', function (
             'product_variant_id' => $variant->public_id,
             'condition' => 'new',
             'purchase_cost' => 300000,
-            'imeis' => ['356789012345678'],
+            'imeis' => ['567890123456781'],
         ])
         ->assertCreated()
         ->json('data.id');
@@ -193,7 +205,17 @@ test('invalid IMEI strings and foreign product variants are rejected', function 
             'product_variant_id' => $foreignVariant->public_id,
             'condition' => 'new',
             'purchase_cost' => 100000,
-            'imeis' => ['123456789012345'],
+            'imeis' => ['490154203237518'],
         ])
         ->assertNotFound();
+
+    $this->withHeader('X-Tenant-ID', $tenant->public_id)
+        ->postJson('/api/v1/shops/'.$shop->public_id.'/devices', [
+            'product_variant_id' => $variant->public_id,
+            'condition' => 'new',
+            'purchase_cost' => 100000,
+            'imeis' => ['490154203237517'],
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['imeis.0']);
 });

@@ -52,7 +52,7 @@ function createAuditedRetailSale(User $user, Tenant $tenant, Shop $shop, Product
 
 test('confirmed transactions and payments create safe audit entries', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = auditOwnerContext();
-    $sale = createAuditedRetailSale($user, $tenant, $shop, $variant, '358234567890123', 'audit-sale-fixture-001');
+    $sale = createAuditedRetailSale($user, $tenant, $shop, $variant, '582345678901237', 'audit-sale-fixture-001');
     Sanctum::actingAs($user);
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
@@ -89,8 +89,8 @@ test('confirmed transactions and payments create safe audit entries', function (
 test('audit log query is isolated to the selected shop and tenant', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = auditOwnerContext();
     $otherShop = app(CreateShop::class)->handle($tenant, $user, ['name' => 'Boutique Médina']);
-    createAuditedRetailSale($user, $tenant, $shop, $variant, '358234567890124', 'audit-sale-fixture-002');
-    createAuditedRetailSale($user, $tenant, $otherShop, $variant, '358234567890125', 'audit-sale-fixture-003');
+    createAuditedRetailSale($user, $tenant, $shop, $variant, '582345678901245', 'audit-sale-fixture-002');
+    createAuditedRetailSale($user, $tenant, $otherShop, $variant, '582345678901252', 'audit-sale-fixture-003');
     ['tenant' => $foreignTenant, 'shop' => $foreignShop] = auditOwnerContext();
     Sanctum::actingAs($user);
 

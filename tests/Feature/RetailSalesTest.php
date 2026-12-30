@@ -29,7 +29,7 @@ function retailOwnerContext(): array
     return ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant];
 }
 
-function addRetailDevice(User $user, Tenant $tenant, Shop $shop, ProductVariant $variant, string $imei = '351234567890123'): Device
+function addRetailDevice(User $user, Tenant $tenant, Shop $shop, ProductVariant $variant, string $imei = '512345678901232'): Device
 {
     return app(RegisterDevice::class)->handle($tenant, $shop, $user, $variant, [
         'condition' => 'excellent',
@@ -112,7 +112,7 @@ test('a retail sale cannot use a customer or device from another tenant', functi
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = retailOwnerContext();
     $device = addRetailDevice($user, $tenant, $shop, $variant);
     ['user' => $foreignUser, 'tenant' => $foreignTenant, 'shop' => $foreignShop, 'variant' => $foreignVariant] = retailOwnerContext();
-    $foreignDevice = addRetailDevice($foreignUser, $foreignTenant, $foreignShop, $foreignVariant, '351234567890124');
+    $foreignDevice = addRetailDevice($foreignUser, $foreignTenant, $foreignShop, $foreignVariant, '512345678901240');
     $foreignCustomer = $foreignTenant->customers()->create(['name' => 'Client étranger', 'type' => 'individual']);
     Sanctum::actingAs($user);
 

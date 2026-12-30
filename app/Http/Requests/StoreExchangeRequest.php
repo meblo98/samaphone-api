@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ValidImei;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -32,7 +33,7 @@ class StoreExchangeRequest extends FormRequest
             'incoming_items.*.condition' => ['required', 'in:new,excellent,good,fair,damaged'],
             'incoming_items.*.acquisition_value' => ['required', 'integer', 'min:0', 'max:100000000000'],
             'incoming_items.*.imeis' => ['required', 'array', 'min:1', 'max:2'],
-            'incoming_items.*.imeis.*' => ['required', 'string', 'distinct', 'regex:/^\d{15}$/'],
+            'incoming_items.*.imeis.*' => ['required', 'string', 'distinct', 'regex:/^\d{15}$/', new ValidImei],
             'outgoing_items' => ['sometimes', 'array', 'max:100'],
             'outgoing_items.*.device_id' => ['required', 'uuid', 'distinct'],
             'outgoing_items.*.selling_price' => ['required', 'integer', 'min:0', 'max:100000000000'],

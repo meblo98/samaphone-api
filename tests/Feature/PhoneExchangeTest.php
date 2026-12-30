@@ -61,7 +61,7 @@ function exchangePayload(string $customerId, array $incoming, array $outgoing): 
 
 test('exchange collects the customer balance and receives phones into stock or inspection', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = exchangeOwnerContext();
-    $outgoing = addExchangeDevice($user, $tenant, $shop, $variant, '354567890123450', 180000);
+    $outgoing = addExchangeDevice($user, $tenant, $shop, $variant, '545678901234505', 180000);
     $customer = $tenant->customers()->create(['name' => 'Client Sama', 'type' => 'individual']);
     Sanctum::actingAs($user);
 
@@ -71,7 +71,7 @@ test('exchange collects the customer balance and receives phones into stock or i
             'product_variant_id' => $variant->public_id,
             'condition' => 'fair',
             'acquisition_value' => 150000,
-            'imeis' => ['354567890123451', '354567890123452'],
+            'imeis' => ['545678901234513', '545678901234521'],
         ]], [[
             'device_id' => $outgoing->public_id,
             'selling_price' => 250000,
@@ -85,7 +85,7 @@ test('exchange collects the customer balance and receives phones into stock or i
         ->assertJsonCount(2, 'data.items');
 
     $transaction = Transaction::query()->firstOrFail();
-    $receivedDevice = $tenant->devices()->whereHas('identifiers', fn ($query) => $query->where('identifier_value', '354567890123451'))->firstOrFail();
+    $receivedDevice = $tenant->devices()->whereHas('identifiers', fn ($query) => $query->where('identifier_value', '545678901234513'))->firstOrFail();
     expect($outgoing->fresh()->status)->toBe('sold')
         ->and($receivedDevice->status)->toBe('inspection')
         ->and($receivedDevice->purchase_cost)->toBe(150000);
@@ -99,9 +99,29 @@ test('exchange collects the customer balance and receives phones into stock or i
     $this->assertDatabaseHas('inventory_movements', ['transaction_id' => $transaction->getKey(), 'movement_type' => 'exchange_out']);
 });
 
+test('an exchange rejects an incoming IMEI with an invalid checksum', function () {
+    ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = exchangeOwnerContext();
+    $customer = $tenant->customers()->create(['name' => 'Client Sama', 'type' => 'individual']);
+    Sanctum::actingAs($user);
+
+    $this->withHeader('X-Tenant-ID', $tenant->public_id)
+        ->withHeader('Idempotency-Key', 'exchange-invalid-imei-0001')
+        ->postJson('/api/v1/shops/'.$shop->public_id.'/exchanges', exchangePayload($customer->public_id, [[
+            'product_variant_id' => $variant->public_id,
+            'condition' => 'fair',
+            'acquisition_value' => 150000,
+            'imeis' => ['490154203237517'],
+        ]], []))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['incoming_items.0.imeis.0']);
+
+    $this->assertDatabaseCount('transactions', 0);
+    $this->assertDatabaseCount('devices', 0);
+});
+
 test('exchange pays the customer when the phones received are worth more', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = exchangeOwnerContext();
-    $outgoing = addExchangeDevice($user, $tenant, $shop, $variant, '354567890123453');
+    $outgoing = addExchangeDevice($user, $tenant, $shop, $variant, '545678901234539');
     $customer = $tenant->customers()->create(['name' => 'Client Médina', 'type' => 'individual']);
     Sanctum::actingAs($user);
     $response = $this->withHeader('X-Tenant-ID', $tenant->public_id)
@@ -110,7 +130,7 @@ test('exchange pays the customer when the phones received are worth more', funct
             'product_variant_id' => $variant->public_id,
             'condition' => 'good',
             'acquisition_value' => 220000,
-            'imeis' => ['354567890123454'],
+            'imeis' => ['545678901234547'],
         ]], [['device_id' => $outgoing->public_id, 'selling_price' => 150000]]))
         ->assertCreated()
         ->assertJsonPath('data.balance_direction', 'shop_owes')
@@ -133,7 +153,7 @@ test('exchange pays the customer when the phones received are worth more', funct
 
 test('an even exchange has no balance or receivable', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = exchangeOwnerContext();
-    $outgoing = addExchangeDevice($user, $tenant, $shop, $variant, '354567890123455');
+    $outgoing = addExchangeDevice($user, $tenant, $shop, $variant, '545678901234554');
     $customer = $tenant->customers()->create(['name' => 'Client Liberté', 'type' => 'individual']);
     Sanctum::actingAs($user);
 
@@ -143,7 +163,7 @@ test('an even exchange has no balance or receivable', function () {
             'product_variant_id' => $variant->public_id,
             'condition' => 'excellent',
             'acquisition_value' => 200000,
-            'imeis' => ['354567890123456'],
+            'imeis' => ['545678901234562'],
         ]], [['device_id' => $outgoing->public_id, 'selling_price' => 200000]]))
         ->assertCreated()
         ->assertJsonPath('data.balance_direction', 'even')
@@ -155,8 +175,8 @@ test('an even exchange has no balance or receivable', function () {
 
 test('exchange is atomic when any outgoing phone is unavailable', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = exchangeOwnerContext();
-    $available = addExchangeDevice($user, $tenant, $shop, $variant, '354567890123457');
-    $inspection = addExchangeDevice($user, $tenant, $shop, $variant, '354567890123458');
+    $available = addExchangeDevice($user, $tenant, $shop, $variant, '545678901234570');
+    $inspection = addExchangeDevice($user, $tenant, $shop, $variant, '545678901234588');
     app(AdjustInventoryStatus::class)->handle($inspection, $shop, $user, 'inspection', 'Contrôle demandé');
     $customer = $tenant->customers()->create(['name' => 'Client Parcelles', 'type' => 'individual']);
     Sanctum::actingAs($user);
@@ -167,7 +187,7 @@ test('exchange is atomic when any outgoing phone is unavailable', function () {
             'product_variant_id' => $variant->public_id,
             'condition' => 'good',
             'acquisition_value' => 100000,
-            'imeis' => ['354567890123459'],
+            'imeis' => ['545678901234596'],
         ]], [
             ['device_id' => $available->public_id, 'selling_price' => 100000],
             ['device_id' => $inspection->public_id, 'selling_price' => 100000],
@@ -193,7 +213,7 @@ test('exchange retries are idempotent and foreign customers are hidden', functio
         'product_variant_id' => $tenant->productVariants()->firstOrFail()->public_id,
         'condition' => 'good',
         'acquisition_value' => 80000,
-        'imeis' => ['354567890123460'],
+        'imeis' => ['545678901234604'],
     ]], []);
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
@@ -216,7 +236,7 @@ test('exchange retries are idempotent and foreign customers are hidden', functio
 
 test('an already sold phone is received on its existing device record', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = exchangeOwnerContext();
-    $device = addExchangeDevice($user, $tenant, $shop, $variant, '354567890123462');
+    $device = addExchangeDevice($user, $tenant, $shop, $variant, '545678901234620');
     $customer = $tenant->customers()->create(['name' => 'Client Ouakam', 'type' => 'individual']);
     app(CreateRetailSale::class)->handle(
         $tenant,
@@ -235,7 +255,7 @@ test('an already sold phone is received on its existing device record', function
             'product_variant_id' => $variant->public_id,
             'condition' => 'good',
             'acquisition_value' => 120000,
-            'imeis' => ['354567890123462'],
+            'imeis' => ['545678901234620'],
         ]], []))
         ->assertCreated()
         ->assertJsonPath('data.items.0.device.id', $device->public_id);
@@ -267,7 +287,7 @@ test('only exchange creation permission can confirm an exchange', function () {
             'product_variant_id' => $variant->public_id,
             'condition' => 'new',
             'acquisition_value' => 0,
-            'imeis' => ['354567890123461'],
+            'imeis' => ['545678901234612'],
         ]], []))
         ->assertCreated();
 });

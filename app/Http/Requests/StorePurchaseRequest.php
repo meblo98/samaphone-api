@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\ValidImei;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePurchaseRequest extends FormRequest
@@ -31,7 +32,7 @@ class StorePurchaseRequest extends FormRequest
             'items.*.condition' => ['required', 'in:new,excellent,good,fair,damaged'],
             'items.*.purchase_cost' => ['required', 'integer', 'min:0', 'max:100000000000'],
             'items.*.imeis' => ['required', 'array', 'min:1', 'max:2'],
-            'items.*.imeis.*' => ['required', 'string', 'distinct', 'regex:/^\d{15}$/'],
+            'items.*.imeis.*' => ['required', 'string', 'distinct', 'regex:/^\d{15}$/', new ValidImei],
         ];
     }
 

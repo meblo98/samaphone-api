@@ -54,8 +54,8 @@ function wholesalePayload(string $customerId, array $items): array
 
 test('wholesale sale confirms every selected device and records per-device prices and discounts', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = wholesaleOwnerContext();
-    $first = addWholesaleDevice($user, $tenant, $shop, $variant, '352345678901234', 100000);
-    $second = addWholesaleDevice($user, $tenant, $shop, $variant, '352345678901235', 150000);
+    $first = addWholesaleDevice($user, $tenant, $shop, $variant, '523456789012343', 100000);
+    $second = addWholesaleDevice($user, $tenant, $shop, $variant, '523456789012350', 150000);
     $reseller = $tenant->customers()->create(['name' => 'Revendeur Sandaga', 'type' => 'reseller']);
     Sanctum::actingAs($user);
     $items = [
@@ -90,8 +90,8 @@ test('wholesale sale confirms every selected device and records per-device price
 
 test('a wholesale basket is all-or-nothing when one physical device is unavailable', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = wholesaleOwnerContext();
-    $available = addWholesaleDevice($user, $tenant, $shop, $variant, '352345678901234');
-    $inspection = addWholesaleDevice($user, $tenant, $shop, $variant, '352345678901235');
+    $available = addWholesaleDevice($user, $tenant, $shop, $variant, '523456789012343');
+    $inspection = addWholesaleDevice($user, $tenant, $shop, $variant, '523456789012350');
     app(AdjustInventoryStatus::class)->handle($inspection, $shop, $user, 'inspection', 'Contrôle demandé');
     $reseller = $tenant->customers()->create(['name' => 'Revendeur Médina', 'type' => 'reseller']);
     Sanctum::actingAs($user);
@@ -113,7 +113,7 @@ test('a wholesale basket is all-or-nothing when one physical device is unavailab
 
 test('wholesale sales require a reseller from the same tenant', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = wholesaleOwnerContext();
-    $device = addWholesaleDevice($user, $tenant, $shop, $variant, '352345678901234');
+    $device = addWholesaleDevice($user, $tenant, $shop, $variant, '523456789012343');
     $individual = $tenant->customers()->create(['name' => 'Client particulier', 'type' => 'individual']);
     ['tenant' => $foreignTenant] = wholesaleOwnerContext();
     $foreignReseller = $foreignTenant->customers()->create(['name' => 'Revendeur étranger', 'type' => 'reseller']);
@@ -136,7 +136,7 @@ test('wholesale sales require a reseller from the same tenant', function () {
 
 test('seller can create a wholesale sale but only managers can apply a discount', function () {
     ['user' => $owner, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = wholesaleOwnerContext();
-    $device = addWholesaleDevice($owner, $tenant, $shop, $variant, '352345678901234');
+    $device = addWholesaleDevice($owner, $tenant, $shop, $variant, '523456789012343');
     $reseller = $tenant->customers()->create(['name' => 'Revendeur Parcelles', 'type' => 'reseller']);
     $seller = User::factory()->create();
     $tenant->users()->attach($seller->getKey(), ['role' => 'member']);
@@ -155,7 +155,7 @@ test('seller can create a wholesale sale but only managers can apply a discount'
 
 test('sellers cannot submit a discounted wholesale price', function () {
     ['user' => $owner, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = wholesaleOwnerContext();
-    $device = addWholesaleDevice($owner, $tenant, $shop, $variant, '352345678901234');
+    $device = addWholesaleDevice($owner, $tenant, $shop, $variant, '523456789012343');
     $reseller = $tenant->customers()->create(['name' => 'Revendeur Pikine', 'type' => 'reseller']);
     $seller = User::factory()->create();
     $tenant->users()->attach($seller->getKey(), ['role' => 'member']);

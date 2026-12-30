@@ -61,7 +61,7 @@ function makePaymentSale(
 
 test('partial payments update sale status and outstanding receivable until fully paid', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = paymentOwnerContext();
-    $sale = makePaymentSale($user, $tenant, $shop, $variant, '353456789012345', 250000, '2030-01-15');
+    $sale = makePaymentSale($user, $tenant, $shop, $variant, '534567890123451', 250000, '2030-01-15');
     Sanctum::actingAs($user);
     $url = '/api/v1/shops/'.$shop->public_id.'/transactions/'.$sale->public_id.'/payments';
 
@@ -110,7 +110,7 @@ test('partial payments update sale status and outstanding receivable until fully
 
 test('payments cannot exceed a transaction balance', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = paymentOwnerContext();
-    $sale = makePaymentSale($user, $tenant, $shop, $variant, '353456789012346', 120000);
+    $sale = makePaymentSale($user, $tenant, $shop, $variant, '534567890123469', 120000);
     Sanctum::actingAs($user);
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
@@ -128,7 +128,7 @@ test('payments cannot exceed a transaction balance', function () {
 
 test('payment idempotency prevents duplicate collection and rejects a changed retry', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = paymentOwnerContext();
-    $sale = makePaymentSale($user, $tenant, $shop, $variant, '353456789012347', 200000);
+    $sale = makePaymentSale($user, $tenant, $shop, $variant, '534567890123477', 200000);
     Sanctum::actingAs($user);
     $url = '/api/v1/shops/'.$shop->public_id.'/transactions/'.$sale->public_id.'/payments';
 
@@ -163,7 +163,7 @@ test('supplier payments are recorded as outgoing and do not create customer rece
                 'product_variant_id' => $variant->public_id,
                 'condition' => 'new',
                 'purchase_cost' => 300000,
-                'imeis' => ['353456789012348'],
+                'imeis' => ['534567890123485'],
             ]],
         ],
         app(IdempotencyService::class),
@@ -185,7 +185,7 @@ test('supplier payments are recorded as outgoing and do not create customer rece
 
 test('cashiers can collect payments while sellers cannot', function () {
     ['user' => $owner, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = paymentOwnerContext();
-    $sale = makePaymentSale($owner, $tenant, $shop, $variant, '353456789012349', 200000);
+    $sale = makePaymentSale($owner, $tenant, $shop, $variant, '534567890123493', 200000);
     $seller = User::factory()->create();
     $tenant->users()->attach($seller->getKey(), ['role' => 'member']);
     $shop->users()->attach($seller->getKey(), ['is_active' => true, 'invited_by' => $owner->getKey()]);

@@ -1,6 +1,6 @@
 # Mesures de sécurité
 
-Les fondations doivent appliquer une validation serveur stricte, des Form Requests, des Policies, un contrôle du tenant, un rate limit d’authentification, des cookies de session protégés, CSRF, CORS limité, des uploads privés validés, et un journal sans secrets ni données personnelles superflues.
+Les fondations doivent appliquer une validation serveur stricte, des Form Requests, des Policies, un contrôle du tenant, un rate limit d’authentification, des cookies de session protégés, CSRF, CORS limité, des uploads privés validés, et un journal sans secrets ni données personnelles superflues. Tout IMEI reçu par l’API doit avoir 15 chiffres et passer le checksum Luhn, y compris les achats, échanges, remplacements d’identifiants et recherches exactes.
 
 Les paiements déclarés ne sont pas des appels opérateur. Les confirmations financières requièrent une transaction SQL, un verrou de stock, une clé idempotente et des mouvements audités. Les créations de transactions confirmées et les paiements sont inscrits dans `audit_logs` au sein de la transaction SQL correspondante. Les résumés d’audit omettent les IMEI, les références externes et les données personnelles. La consultation est réservée aux membres avec `audit.view`; aucune mutation d’un événement d’audit n’est exposée. Les reçus gardent un instantané immuable qui contient les IMEI associés et le nom de la contrepartie; leur accès exige `transactions.view`, et les réponses PDF portent `Cache-Control: private, no-store`. Les transactions confirmées ne sont pas éditées directement.
 
