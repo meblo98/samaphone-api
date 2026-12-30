@@ -18,7 +18,7 @@
 - Réalisé sur `feature/authentication` : inscription atomique du propriétaire, du tenant et de la boutique initiale; connexion/logout Sanctum stateful; ressource `/auth/me`; UUID public utilisateur; normalisation email; mot de passe confirmé, long et avec lettres/chiffres; limites de débit login et inscription.
 - Vérification réelle auth : `php artisan test --compact` passe (17 tests, 56 assertions); `vendor/bin/pint --dirty --format agent` passe; `vendor/bin/phpstan analyse --debug --no-progress` passe (0 erreur).
 - Intégrée dans `develop` par le commit `ab37e79` (branche conservée `feature/authentication`).
-- À faire : journal d’audit, tests du rôle super administrateur SaaS, revue complète de la matrice de permissions et opérations d’invitation employés.
+- À faire : tests du rôle super administrateur SaaS, revue complète de la matrice de permissions et opérations d’invitation employés.
 
 ## Phase 2 — gestion commerciale (en cours)
 
@@ -50,7 +50,7 @@
 - Vérification ciblée échange : 7 tests, 46 assertions couvrant les deux sens du solde, l’équilibre, l’IMEI historisé, le rollback, l’idempotence et l’isolation client.
 - Vérification complète après échange : 73 tests, 365 assertions; Pint passe; Larastan passe (0 erreur); `route:list` montre 47 routes shop-scoped; `git diff --check` passe.
 - Intégrée dans `develop` par `798a426` (commit de fonctionnalité `7ce6551`); aucun push distant.
-- À faire : remboursements/retours, annulation compensatoire, reçus et audit.
+- À faire : remboursements/retours, annulation compensatoire et reçus.
 
 ### Documentation API
 
@@ -64,6 +64,13 @@
 - La valeur des sorties d’échange est comptée comme chiffre d’affaires; le complément financier reste présenté séparément.
 - Vérification ciblée dashboard : 4 tests, 19 assertions; suite backend complète : 77 tests, 384 assertions; Pint passe; Larastan passe (0 erreur).
 - `route:list` confirme 48 routes shop-scoped; le contrat OpenAPI parse, toutes ses références et paramètres sont valides et ses 53 opérations correspondent aux 53 paires méthode/route API.
-- Intégration locale prévue après commit de `feature/dashboard`; aucun push distant.
+- Intégrée dans `develop` par `4a1a56b` (commit de fonctionnalité `d39b85a`); aucun push distant.
 
-La phase 4 frontend reste à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale, échanges, paiements/créances et tableau de bord sont implémentés; remboursements, reçus, audit et intégration frontend restent à construire.
+### Journal d’audit
+
+- Réalisé sur `feature/transaction-audit` : événements atomiques sur confirmations et paiements, endpoint de lecture paginé et filtrable, portée tenant/boutique, permission dédiée et résumé sans IMEI ni référence externe.
+- Vérification ciblée : 3 tests, 15 assertions; suite backend complète : 80 tests, 399 assertions; Pint passe; Larastan passe (0 erreur).
+- `route:list` confirme 49 routes shop-scoped; le contrat OpenAPI 3.1 parse, ses références et paramètres sont valides, et ses 54 opérations correspondent exactement aux 54 paires méthode/route API.
+- Intégration locale dans `develop` en attente du commit de cette branche; aucun push distant.
+
+La phase 4 frontend reste à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale, échanges, paiements/créances, tableau de bord et audit transactionnel sont implémentés; remboursements, annulations compensatoires, reçus et intégration frontend restent à construire.

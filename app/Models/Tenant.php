@@ -103,6 +103,12 @@ class Tenant extends Model
         return $this->hasMany(Receivable::class);
     }
 
+    /** @return HasMany<AuditLog, $this> */
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class);
+    }
+
     /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {

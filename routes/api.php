@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
@@ -42,6 +43,9 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/shops/{shop}/dashboard', DashboardController::class)
             ->middleware('shop')
             ->name('api.v1.shops.dashboard');
+        Route::get('/shops/{shop}/audit-logs', [AuditLogController::class, 'index'])
+            ->middleware('shop')
+            ->name('api.v1.shops.audit-logs.index');
 
         Route::middleware('shop')->prefix('/shops/{shop}/customers')->name('api.v1.shops.customers.')->group(function (): void {
             Route::get('/', [CustomerController::class, 'index'])->name('index');

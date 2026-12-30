@@ -39,6 +39,14 @@ La devise est imposée à `XOF` côté serveur. Les listes paginent et bornent `
 
 `today.sales_xof` additionne les ventes retail et wholesale confirmées et la valeur des appareils sortants des échanges. Pour un échange, `total_amount` reste le complément financier; il n’est pas utilisé comme chiffre d’affaires. `sales_count` compte les ventes et échanges comportant au moins un appareil sortant. `devices_in_stock` compte uniquement les appareils en statut `in_stock`; `receivables_xof` additionne les soldes ouverts. Les statistiques sont limitées au tenant et à la boutique de l’URL.
 
+## Journal d’audit
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/audit-logs` | `audit.view` | Événements paginés, filtres `action`, `subject_type`, `date_from`, `date_to` |
+
+Le journal expose les confirmations de transactions et les paiements enregistrés. Les résumés contiennent le type d’événement et les montants utiles; ils n’incluent ni référence externe de paiement, ni IMEI, ni données d’identité client. Cette route est en lecture seule; la création des événements s’effectue dans la même transaction SQL que l’opération métier.
+
 ## Clients
 
 | Méthode | Route | Permission shop | Résultat |
@@ -176,6 +184,6 @@ Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validat
 
 ## Endpoints métier prévus
 
-Les remboursements, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
+Les remboursements et reçus ne sont pas encore implémentés.
 
-Le contrat OpenAPI 3.1 correspondant aux routes actives est dans [openapi.yaml](openapi.yaml). La source suit les contrôleurs et validations présents; les remboursements, reçus, tableau de bord et audit y seront ajoutés lorsqu’ils seront implémentés.
+Le contrat OpenAPI 3.1 correspondant aux routes actives est dans [openapi.yaml](openapi.yaml). La source suit les contrôleurs et validations présents; les remboursements et reçus y seront ajoutés lorsqu’ils seront implémentés.
