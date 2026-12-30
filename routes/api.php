@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\ExchangeController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PurchaseController;
@@ -101,6 +102,12 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/', [WholesaleSaleController::class, 'index'])->name('index');
             Route::post('/', [WholesaleSaleController::class, 'store'])->name('store');
             Route::get('/{sale}', [WholesaleSaleController::class, 'show'])->name('show');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/exchanges')->name('api.v1.shops.exchanges.')->group(function (): void {
+            Route::get('/', [ExchangeController::class, 'index'])->name('index');
+            Route::post('/', [ExchangeController::class, 'store'])->name('store');
+            Route::get('/{exchange}', [ExchangeController::class, 'show'])->name('show');
         });
 
         Route::middleware('shop')->prefix('/shops/{shop}/transactions/{transaction}/payments')->name('api.v1.shops.transactions.payments.')->group(function (): void {
