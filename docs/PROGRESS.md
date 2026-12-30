@@ -34,7 +34,7 @@
 - Vérification ciblée : `php artisan test --compact tests/Feature/DeviceImeiTest.php` passe (6 tests, 33 assertions); Pint passe; Larastan passe (0 erreur).
 - Réalisé sur `feature/inventory-management` : résumé du stock par variante/statut, historique filtrable, transferts atomiques entre boutiques membres du même tenant et ajustements `in_stock` ↔ `inspection` avec motif et snapshots de statut.
 - Vérification ciblée inventaire : 5 tests, 29 assertions; achats : 5 tests, 30 assertions; ventes retail : 4 tests, 27 assertions; ventes wholesale : 5 tests, 27 assertions; paiements/créances : 5 tests, 32 assertions. Suite backend complète passe (66 tests, 319 assertions); Pint passe; Larastan passe (0 erreur). `route:list --path=api/v1/shops` confirme 44 routes.
-- À faire : poursuivre les fonctionnalités métier restantes, reçus, audit et statistiques.
+- À faire : remboursements/retours, annulation compensatoire et intégration frontend.
 
 ## Phases 3 à 5
 
@@ -78,6 +78,6 @@
 - Réalisé sur `feature/pdf-receipts` : reçu privé A4 en français, instantané de transaction immuable, numéro lisible et UUID public; chaque reçu est lié à une transaction confirmée. Les lignes incluent appareils, IMEI actifs, prix, remises et totaux.
 - Vérification ciblée : 2 tests, 20 assertions; suite backend complète : 82 tests, 419 assertions; Pint passe; Larastan passe (0 erreur).
 - `route:list` confirme 50 routes shop-scoped; le contrat OpenAPI 3.1 parse, ses références et paramètres sont valides, et ses 55 opérations correspondent exactement aux 55 paires méthode/route API.
-- Dépendance `barryvdh/laravel-dompdf` 3.1.2 installée; intégration locale dans `develop` en attente; aucun push distant.
+- Dépendance `barryvdh/laravel-dompdf` 3.1.2 installée; intégrée dans `develop` par `ec03932` (commit de fonctionnalité `88844ed`); aucun push distant.
 
-La phase 4 frontend reste à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale, échanges, paiements/créances, tableau de bord et audit transactionnel sont intégrés dans `develop`; les reçus PDF, remboursements et annulations compensatoires sont en cours ou restent à construire.
+La phase 4 frontend reste à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale, échanges, paiements/créances, reçus PDF, tableau de bord et audit transactionnel sont intégrés dans `develop`; les remboursements/retours, annulations compensatoires et l’intégration frontend restent à construire.
