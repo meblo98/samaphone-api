@@ -39,8 +39,8 @@ function addInventoryDevice(User $user, Tenant $tenant, Shop $shop, ProductVaria
 
 test('inventory summary groups devices by variant and status', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = inventoryOwnerContext();
-    addInventoryDevice($user, $tenant, $shop, $variant, '356789012345678');
-    addInventoryDevice($user, $tenant, $shop, $variant, '356789012345679');
+    addInventoryDevice($user, $tenant, $shop, $variant, '567890123456781');
+    addInventoryDevice($user, $tenant, $shop, $variant, '567890123456799');
     Sanctum::actingAs($user);
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
@@ -55,7 +55,7 @@ test('inventory summary groups devices by variant and status', function () {
 test('inventory transfer changes the device shop and records an immutable movement', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $source, 'variant' => $variant] = inventoryOwnerContext();
     $destination = app(CreateShop::class)->handle($tenant, $user, ['name' => 'Boutique Médina']);
-    $device = addInventoryDevice($user, $tenant, $source, $variant, '356789012345678');
+    $device = addInventoryDevice($user, $tenant, $source, $variant, '567890123456781');
     Sanctum::actingAs($user);
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
@@ -84,8 +84,8 @@ test('inventory transfer changes the device shop and records an immutable moveme
 
 test('a transfer to another tenant or an unavailable device is rejected without partial movement', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $source, 'variant' => $variant] = inventoryOwnerContext();
-    $device = addInventoryDevice($user, $tenant, $source, $variant, '356789012345678');
-    $availableDevice = addInventoryDevice($user, $tenant, $source, $variant, '356789012345679');
+    $device = addInventoryDevice($user, $tenant, $source, $variant, '567890123456781');
+    $availableDevice = addInventoryDevice($user, $tenant, $source, $variant, '567890123456799');
     ['shop' => $foreignShop] = inventoryOwnerContext();
     Sanctum::actingAs($user);
 
@@ -121,7 +121,7 @@ test('a transfer to another tenant or an unavailable device is rejected without 
 
 test('status adjustments allow only inspection transitions and record a reason', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = inventoryOwnerContext();
-    $device = addInventoryDevice($user, $tenant, $shop, $variant, '356789012345678');
+    $device = addInventoryDevice($user, $tenant, $shop, $variant, '567890123456781');
     Sanctum::actingAs($user);
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
@@ -157,7 +157,7 @@ test('inventory actions require the adjust permission', function () {
     $tenant->users()->attach($seller->getKey(), ['role' => 'member']);
     $shop->users()->attach($seller->getKey(), ['is_active' => true, 'invited_by' => $owner->getKey()]);
     app(ShopRoleProvisioner::class)->initializeShop($shop, $seller, 'seller');
-    $device = addInventoryDevice($owner, $tenant, $shop, $variant, '356789012345678');
+    $device = addInventoryDevice($owner, $tenant, $shop, $variant, '567890123456781');
     Sanctum::actingAs($seller);
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)

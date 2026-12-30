@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Device;
 use App\Models\DeviceIdentifier;
 use App\Models\Tenant;
+use App\Rules\ValidImei;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -19,13 +20,13 @@ class ReplaceDeviceIdentifiersRequest extends FormRequest
     }
 
     /**
-     * @return array<string, array<int, string>>
+     * @return array<string, array<int, mixed>>
      */
     public function rules(): array
     {
         return [
             'imeis' => ['required', 'array', 'min:1', 'max:2'],
-            'imeis.*' => ['required', 'string', 'distinct', 'regex:/^\d{15}$/'],
+            'imeis.*' => ['required', 'string', 'distinct', 'regex:/^\d{15}$/', new ValidImei],
         ];
     }
 

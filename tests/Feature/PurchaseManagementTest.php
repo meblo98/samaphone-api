@@ -30,7 +30,7 @@ function purchaseOwnerContext(): array
 }
 
 /** @return array<string, mixed> */
-function purchasePayload(ProductVariant $variant, string $supplierId, string $firstImei = '356789012345678'): array
+function purchasePayload(ProductVariant $variant, string $supplierId, string $firstImei = '567890123456781'): array
 {
     return [
         'supplier_id' => $supplierId,
@@ -40,13 +40,13 @@ function purchasePayload(ProductVariant $variant, string $supplierId, string $fi
                 'product_variant_id' => $variant->public_id,
                 'condition' => 'new',
                 'purchase_cost' => 200000,
-                'imeis' => [$firstImei, '356789012345679'],
+                'imeis' => [$firstImei, '567890123456799'],
             ],
             [
                 'product_variant_id' => $variant->public_id,
                 'condition' => 'excellent',
                 'purchase_cost' => 180000,
-                'imeis' => ['356789012345680'],
+                'imeis' => ['567890123456807'],
             ],
         ],
     ];
@@ -139,7 +139,7 @@ test('duplicate IMEIs roll back every purchase record', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant, 'supplier' => $supplier] = purchaseOwnerContext();
     Sanctum::actingAs($user);
     $payload = purchasePayload($variant, $supplier->public_id);
-    $payload['items'][1]['imeis'] = ['356789012345678'];
+    $payload['items'][1]['imeis'] = ['567890123456781'];
 
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
         ->withHeader('Idempotency-Key', 'purchase-test-key-0005')
@@ -149,6 +149,22 @@ test('duplicate IMEIs roll back every purchase record', function () {
     $this->assertDatabaseCount('transactions', 0);
     $this->assertDatabaseCount('devices', 0);
     $this->assertDatabaseCount('inventory_movements', 0);
+});
+
+test('a purchase rejects an IMEI with an invalid checksum', function () {
+    ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant, 'supplier' => $supplier] = purchaseOwnerContext();
+    Sanctum::actingAs($user);
+    $payload = purchasePayload($variant, $supplier->public_id);
+    $payload['items'][0]['imeis'][0] = '490154203237517';
+
+    $this->withHeader('X-Tenant-ID', $tenant->public_id)
+        ->withHeader('Idempotency-Key', 'purchase-invalid-imei-0001')
+        ->postJson('/api/v1/shops/'.$shop->public_id.'/purchases', $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['items.0.imeis.0']);
+
+    $this->assertDatabaseCount('transactions', 0);
+    $this->assertDatabaseCount('devices', 0);
 });
 
 test('purchase history is readable by transaction viewers and creation requires purchase permission', function () {
@@ -173,6 +189,6 @@ test('purchase history is readable by transaction viewers and creation requires 
         ->getJson('/api/v1/shops/'.$shop->public_id.'/purchases/'.$created->json('data.id'))
         ->assertOk();
     $this->withHeader('X-Tenant-ID', $tenant->public_id)
-        ->postJson('/api/v1/shops/'.$shop->public_id.'/purchases', purchasePayload($variant, $supplier->public_id, '356789012345681'))
+        ->postJson('/api/v1/shops/'.$shop->public_id.'/purchases', purchasePayload($variant, $supplier->public_id, '567890123456815'))
         ->assertForbidden();
 });

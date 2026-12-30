@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Tenant;
+use App\Rules\ValidImei;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -21,7 +22,7 @@ class StoreDeviceRequest extends FormRequest
      */
     public function rules(): array
     {
-        $imeiRules = ['required', 'string', 'distinct', 'regex:/^\d{15}$/'];
+        $imeiRules = ['required', 'string', 'distinct', 'regex:/^\d{15}$/', new ValidImei];
         $tenant = $this->attributes->get(Tenant::class);
         if ($tenant instanceof Tenant) {
             $imeiRules[] = Rule::unique('device_identifiers', 'identifier_value')

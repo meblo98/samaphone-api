@@ -80,4 +80,10 @@
 - `route:list` confirme 50 routes shop-scoped; le contrat OpenAPI 3.1 parse, ses références et paramètres sont valides, et ses 55 opérations correspondent exactement aux 55 paires méthode/route API.
 - Dépendance `barryvdh/laravel-dompdf` 3.1.2 installée; intégrée dans `develop` par `ec03932` (commit de fonctionnalité `88844ed`); aucun push distant.
 
-La phase 4 frontend reste à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale, échanges, paiements/créances, reçus PDF, tableau de bord et audit transactionnel sont intégrés dans `develop`; les remboursements/retours, annulations compensatoires et l’intégration frontend restent à construire.
+L’interface frontend est implémentée dans le dépôt compagnon. Le parcours authentifié avec une API active reste à vérifier; les remboursements/retours, annulations compensatoires, invitations d’employés et modification des paramètres restent à construire côté API.
+
+### Validation IMEI côté API
+
+- Réalisé sur `feature/imei-checksum` : règle Luhn serveur appliquée aux appareils, achats, échanges, remplacements d’identifiants et recherches IMEI exactes.
+- Les fixtures d’API utilisent désormais des IMEI avec checksum valide; des tests de rejet couvrent l’ingestion, l’achat, l’échange, le remplacement et la recherche. Le contrat OpenAPI décrit aussi le checksum.
+- Vérification ciblée : 20 tests, 128 assertions; suite complète : 84 tests, 438 assertions; Pint passe; PHPStan passe avec `--debug` (0 erreur). Le mode parallèle standard ne peut pas ouvrir son socket local dans le bac à sable. OpenAPI 3.1 parse avec 38 chemins.

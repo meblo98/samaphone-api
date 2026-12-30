@@ -32,7 +32,7 @@ test('a confirmed sale issues one immutable receipt and returns a private PDF', 
     $device = app(RegisterDevice::class)->handle($tenant, $shop, $user, $variant, [
         'condition' => 'excellent',
         'purchase_cost' => 300000,
-        'imeis' => ['351234567890777'],
+        'imeis' => ['512345678907775'],
     ]);
     $customer = $tenant->customers()->create(['name' => 'Awa Ndiaye', 'type' => 'individual']);
     Sanctum::actingAs($user);
@@ -53,7 +53,7 @@ test('a confirmed sale issues one immutable receipt and returns a private PDF', 
         ->and($receipt->snapshot['counterparty']['name'])->toBe('Awa Ndiaye')
         ->and($receipt->snapshot['transaction']['total_amount'])->toBe(400000)
         ->and($receipt->snapshot['items'][0]['description'])->toBe('Apple iPhone 15 128 Go Noir')
-        ->and($receipt->snapshot['items'][0]['imeis'])->toBe(['351234567890777']);
+        ->and($receipt->snapshot['items'][0]['imeis'])->toBe(['512345678907775']);
 
     $url = '/api/v1/shops/'.$shop->public_id.'/transactions/'.$sale->json('data.id').'/receipt';
     $response = $this->withHeader('X-Tenant-ID', $tenant->public_id)->get($url);
@@ -72,7 +72,7 @@ test('receipt access is scoped to the tenant, shop, and transaction viewing perm
     $device = app(RegisterDevice::class)->handle($tenant, $shop, $owner, $variant, [
         'condition' => 'good',
         'purchase_cost' => 300000,
-        'imeis' => ['351234567890778'],
+        'imeis' => ['512345678907783'],
     ]);
     Sanctum::actingAs($owner);
     $sale = $this->withHeader('X-Tenant-ID', $tenant->public_id)

@@ -64,8 +64,8 @@ function makeDashboardRetailSale(
 
 test('dashboard separates exchange turnover from its cash balance and sums open receivables', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = dashboardOwnerContext();
-    makeDashboardRetailSale($user, $tenant, $shop, $variant, '357123456789012', 100000, 'dashboard-sale-fixture-001');
-    $outgoing = addDashboardDevice($user, $tenant, $shop, $variant, '357123456789013');
+    makeDashboardRetailSale($user, $tenant, $shop, $variant, '571234567890128', 100000, 'dashboard-sale-fixture-001');
+    $outgoing = addDashboardDevice($user, $tenant, $shop, $variant, '571234567890136');
     $customer = $tenant->customers()->create(['name' => 'Client Échange', 'type' => 'individual']);
     app(CreateExchange::class)->handle(
         $tenant,
@@ -78,7 +78,7 @@ test('dashboard separates exchange turnover from its cash balance and sums open 
                 'product_variant_id' => $variant->public_id,
                 'condition' => 'good',
                 'acquisition_value' => 80000,
-                'imeis' => ['357123456789014'],
+                'imeis' => ['571234567890144'],
             ]],
             'outgoing_items' => [['device_id' => $outgoing->public_id, 'selling_price' => 120000]],
         ],
@@ -101,7 +101,7 @@ test('dashboard separates exchange turnover from its cash balance and sums open 
 test('dashboard only aggregates the selected shop and hides other tenants', function () {
     ['user' => $user, 'tenant' => $tenant, 'shop' => $shop, 'variant' => $variant] = dashboardOwnerContext();
     $otherShop = app(CreateShop::class)->handle($tenant, $user, ['name' => 'Boutique Médina']);
-    makeDashboardRetailSale($user, $tenant, $otherShop, $variant, '357123456789015', 190000, 'dashboard-sale-fixture-002');
+    makeDashboardRetailSale($user, $tenant, $otherShop, $variant, '571234567890151', 190000, 'dashboard-sale-fixture-002');
     ['tenant' => $foreignTenant, 'shop' => $foreignShop] = dashboardOwnerContext();
     Sanctum::actingAs($user);
 
@@ -131,7 +131,7 @@ test('an exchange with only a phone received does not count as sales turnover', 
                 'product_variant_id' => $variant->public_id,
                 'condition' => 'fair',
                 'acquisition_value' => 90000,
-                'imeis' => ['357123456789016'],
+                'imeis' => ['571234567890169'],
             ]],
             'outgoing_items' => [],
         ],
