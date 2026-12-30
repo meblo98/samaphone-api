@@ -18,6 +18,7 @@ tags:
   - name: Auth
   - name: Shops
   - name: Dashboard
+  - name: Audit logs
   - name: Customers
   - name: Suppliers
   - name: Catalog
@@ -167,6 +168,24 @@ paths:
         '200': { description: Indicateurs et transactions récentes, content: { application/json: { schema: { $ref: '#/components/schemas/DashboardResponse' } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/audit-logs:
+    get:
+      tags: [Audit logs]
+      operationId: listAuditLogs
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - { name: action, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: subject_type, in: query, schema: { type: string, enum: [transaction, payment] } }
+        - { name: date_from, in: query, schema: { type: string, format: date } }
+        - { name: date_to, in: query, schema: { type: string, format: date } }
+        - $ref: '#/components/parameters/PerPage'
+      responses:
+        '200': { description: Événements paginés, content: { application/json: { schema: { $ref: '#/components/schemas/AuditLogCollection' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
 
   /shops/{shop}/customers:
     parameters:
@@ -1029,6 +1048,25 @@ components:
                   outgoing_amount: { $ref: '#/components/schemas/XofAmount' }
                   balance_direction: { type: string, enum: [none, customer_owes, shop_owes, even] }
                   occurred_at: { type: string, format: date-time }
+    AuditLog:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        action: { type: string }
+        subject_type: { type: string, enum: [transaction, payment] }
+        subject_id: { type: string, format: uuid }
+        summary:
+          type: [object, 'null']
+          additionalProperties: true
+          description: Résumé financier sans IMEI, référence externe ni donnée personnelle.
+        actor:
+          type: [object, 'null']
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        occurred_at: { type: string, format: date-time }
+    AuditLogCollection:
+      allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
     Customer:
       type: object
       properties:

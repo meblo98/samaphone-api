@@ -90,3 +90,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout des indicateurs shop-scoped de ventes, d’appareils en stock et de créances ouvertes.
 - Ajout d’un calcul du chiffre d’affaires qui prend la valeur des appareils sortants d’un échange et conserve le complément dans `total_amount`.
 - Ajout de la liste des transactions récentes et d’un contrôle dédié `dashboard.view`.
+
+## Journal d’audit
+
+- Ajout des événements de confirmation pour les transactions et paiements.
+- Ajout d’une consultation paginée et filtrable protégée par `audit.view`.
+- Limitation des résumés d’audit aux montants et au contexte métier, sans IMEI, référence externe ni donnée personnelle.
