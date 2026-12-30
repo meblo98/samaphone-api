@@ -84,3 +84,9 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 ## Documentation API
 
 - Ajout du contrat OpenAPI 3.1 pour les routes API actuellement actives, incluant la session SPA, le tenant sélectionné, les permissions documentées, l’idempotence et les payloads XOF.
+
+## Tableau de bord
+
+- Ajout des indicateurs shop-scoped de ventes, d’appareils en stock et de créances ouvertes.
+- Ajout d’un calcul du chiffre d’affaires qui prend la valeur des appareils sortants d’un échange et conserve le complément dans `total_amount`.
+- Ajout de la liste des transactions récentes et d’un contrôle dédié `dashboard.view`.

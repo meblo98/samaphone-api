@@ -17,6 +17,7 @@ tags:
   - name: Health
   - name: Auth
   - name: Shops
+  - name: Dashboard
   - name: Customers
   - name: Suppliers
   - name: Catalog
@@ -153,6 +154,18 @@ paths:
       operationId: getShop
       responses:
         '200': { description: Boutique, content: { application/json: { schema: { $ref: '#/components/schemas/ShopResponse' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /shops/{shop}/dashboard:
+    get:
+      tags: [Dashboard]
+      operationId: shopDashboard
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+      responses:
+        '200': { description: Indicateurs et transactions récentes, content: { application/json: { schema: { $ref: '#/components/schemas/DashboardResponse' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   /shops/{shop}/customers:
@@ -986,6 +999,36 @@ components:
         data: { $ref: '#/components/schemas/Shop' }
     ShopCollection:
       allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
+    DashboardResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            today:
+              type: object
+              properties:
+                sales_xof: { $ref: '#/components/schemas/XofAmount' }
+                sales_count: { type: integer, minimum: 0 }
+                devices_in_stock: { type: integer, minimum: 0 }
+                receivables_xof: { $ref: '#/components/schemas/XofAmount' }
+            recent_transactions:
+              type: array
+              maxItems: 8
+              items:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  reference: { type: string }
+                  type: { type: string, enum: [purchase, retail_sale, wholesale_sale, exchange] }
+                  status: { type: string, enum: [draft, confirmed, cancelled] }
+                  payment_status: { type: string, enum: [unpaid, partial, paid] }
+                  counterparty_name: { type: [string, 'null'] }
+                  total_amount: { $ref: '#/components/schemas/XofAmount' }
+                  incoming_amount: { $ref: '#/components/schemas/XofAmount' }
+                  outgoing_amount: { $ref: '#/components/schemas/XofAmount' }
+                  balance_direction: { type: string, enum: [none, customer_owes, shop_owes, even] }
+                  occurred_at: { type: string, format: date-time }
     Customer:
       type: object
       properties:

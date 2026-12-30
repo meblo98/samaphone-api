@@ -31,6 +31,14 @@ Les requêtes `register`, `login` et `logout` nécessitent le cookie CSRF obtenu
 
 La devise est imposée à `XOF` côté serveur. Les listes paginent et bornent `per_page` à 100.
 
+## Tableau de bord
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/dashboard` | `dashboard.view` | Indicateurs du jour et dernières transactions |
+
+`today.sales_xof` additionne les ventes retail et wholesale confirmées et la valeur des appareils sortants des échanges. Pour un échange, `total_amount` reste le complément financier; il n’est pas utilisé comme chiffre d’affaires. `sales_count` compte les ventes et échanges comportant au moins un appareil sortant. `devices_in_stock` compte uniquement les appareils en statut `in_stock`; `receivables_xof` additionne les soldes ouverts. Les statistiques sont limitées au tenant et à la boutique de l’URL.
+
 ## Clients
 
 | Méthode | Route | Permission shop | Résultat |
