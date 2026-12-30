@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\ExchangeController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PurchaseController;
+use App\Http\Controllers\Api\V1\ReceiptController;
 use App\Http\Controllers\Api\V1\ReceivableController;
 use App\Http\Controllers\Api\V1\RetailSaleController;
 use App\Http\Controllers\Api\V1\ShopController;
@@ -46,6 +47,9 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/shops/{shop}/audit-logs', [AuditLogController::class, 'index'])
             ->middleware('shop')
             ->name('api.v1.shops.audit-logs.index');
+        Route::get('/shops/{shop}/transactions/{transaction}/receipt', [ReceiptController::class, 'show'])
+            ->middleware('shop')
+            ->name('api.v1.shops.transactions.receipt');
 
         Route::middleware('shop')->prefix('/shops/{shop}/customers')->name('api.v1.shops.customers.')->group(function (): void {
             Route::get('/', [CustomerController::class, 'index'])->name('index');

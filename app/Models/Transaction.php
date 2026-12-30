@@ -78,6 +78,12 @@ class Transaction extends Model
         return $this->hasOne(Receivable::class);
     }
 
+    /** @return HasOne<Receipt, $this> */
+    public function receipt(): HasOne
+    {
+        return $this->hasOne(Receipt::class);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'public_id';

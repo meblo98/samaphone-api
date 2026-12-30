@@ -6,6 +6,7 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 
 - Projet Laravel 13 / PHP 8.5 initialisé avec Sanctum, Spatie Permission, Pest, Pint, Larastan et Laravel Boost.
 - Documentation initiale du domaine et de la sécurité ajoutée ; fondations métier non terminées.
+- En cours : reçus PDF privés émis avec l’instantané de la transaction confirmée.
 
 ## Fondations de sécurité
 
@@ -96,3 +97,8 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout des événements de confirmation pour les transactions et paiements.
 - Ajout d’une consultation paginée et filtrable protégée par `audit.view`.
 - Limitation des résumés d’audit aux montants et au contexte métier, sans IMEI, référence externe ni donnée personnelle.
+
+## Reçus PDF
+
+- Ajout des reçus privés sur transactions confirmées, avec numéro, instantané immuable, appareils/IMEI et montants.
+- Ajout du rendu A4 en français et de l’en-tête HTTP empêchant la mise en cache du PDF.
