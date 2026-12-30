@@ -80,3 +80,7 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout de la conservation de l’identité physique et de l’historique IMEI lors de la reprise d’un appareil déjà vendu.
 - Ajout des créances client et décaissements boutique selon le sens du solde, avec routes de liste, création et détail.
 - Ajout des tests de permissions, d’isolation, d’idempotence et de rollback.
+
+## Documentation API
+
+- Ajout du contrat OpenAPI 3.1 pour les routes API actuellement actives, incluant la session SPA, le tenant sélectionné, les permissions documentées, l’idempotence et les payloads XOF.
