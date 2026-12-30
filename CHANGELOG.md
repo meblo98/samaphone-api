@@ -72,3 +72,11 @@ Les modifications notables sont consignées par phase et par fonctionnalité.
 - Ajout des paiements XOF entrants et sortants, avec méthodes déclaratives, références facultatives et idempotence.
 - Ajout du contrôle de solde restant sous verrou transactionnel et des paiements partiels.
 - Ajout des créances client, échéances facultatives et mises à jour de solde après encaissement.
+
+## Échanges de téléphones
+
+- Ajout des échanges multi-appareils avec calcul du solde client, de la boutique ou nul en XOF.
+- Ajout des reprises en stock ou inspection, des sorties atomiques et des mouvements liés à la transaction.
+- Ajout de la conservation de l’identité physique et de l’historique IMEI lors de la reprise d’un appareil déjà vendu.
+- Ajout des créances client et décaissements boutique selon le sens du solde, avec routes de liste, création et détail.
+- Ajout des tests de permissions, d’isolation, d’idempotence et de rollback.

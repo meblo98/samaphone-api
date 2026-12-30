@@ -120,6 +120,36 @@ Un transfert exige un membership actif aux boutiques source et destination. Il v
 
 `POST` exige un revendeur actif du tenant, `Idempotency-Key` et une liste de 1 à 100 appareils distincts. Chaque entrée nomme un appareil de la boutique et un `selling_price` entier XOF; `discount_amount` par appareil est facultatif et limité aux rôles ayant `sales.discount` (owner/manager). Le total est calculé côté serveur. Tous les appareils sont verrouillés et vérifiés avant leur sortie; un seul appareil indisponible annule l’ensemble. La quantité facturée correspond au nombre d’appareils sélectionnés.
 
+## Échanges de téléphones
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/exchanges` | `transactions.view` | Historique paginé, filtre `customer_id` |
+| POST | `/shops/{shop}/exchanges` | `exchanges.create` | Confirme un échange de plusieurs appareils; `201` |
+| GET | `/shops/{shop}/exchanges/{exchange}` | `transactions.view` | Détail avec appareils entrants et sortants |
+
+`POST` exige `Idempotency-Key`, un `customer_id` actif du tenant et au moins un appareil dans l’une des deux listes. `incoming_items` contient `product_variant_id`, `condition`, `acquisition_value` entier XOF et un ou deux IMEI. `outgoing_items` contient un `device_id` de la boutique et un `selling_price` entier XOF. Les deux listes acceptent jusqu’à 100 appareils physiques chacune. Exemple :
+
+```json
+{
+  "customer_id": "uuid-client",
+  "incoming_items": [{
+    "product_variant_id": "uuid-variante",
+    "condition": "good",
+    "acquisition_value": 150000,
+    "imeis": ["356789012345678"]
+  }],
+  "outgoing_items": [{
+    "device_id": "uuid-appareil-en-stock",
+    "selling_price": 250000
+  }],
+  "due_at": "2027-01-15",
+  "notes": "Échange avec complément"
+}
+```
+
+Le serveur calcule `incoming_amount`, `outgoing_amount` et `total_amount = abs(outgoing_amount - incoming_amount)`. `balance_direction` vaut `customer_owes`, `shop_owes` ou `even`. Le solde client crée une créance; un solde boutique se règle via l’endpoint de paiement comme décaissement `out`. Un échange sans solde passe directement à `payment_status: paid`. Les appareils sortants sont verrouillés et doivent tous être disponibles. Un téléphone repris déjà connu est réactivé sur son enregistrement existant, avec ses IMEI conservés; un IMEI historisé libéré ne peut pas être réattribué. Les valeurs reprises deviennent le coût d’acquisition. L’opération est atomique et idempotente.
+
 ## Paiements et créances
 
 | Méthode | Route | Permission shop | Résultat |
@@ -128,7 +158,7 @@ Un transfert exige un membership actif aux boutiques source et destination. Il v
 | POST | `/shops/{shop}/transactions/{transaction}/payments` | `payments.create` | Enregistre un encaissement ou décaissement; `201` |
 | GET | `/shops/{shop}/receivables` | `receivables.view` | Créances paginées, filtres `customer_id` et `status` |
 
-`POST payments` exige `Idempotency-Key`, un `amount` entier XOF positif, `method` (`cash`, `wave`, `orange_money`, `bank_transfer`, `other`) et une référence externe facultative. Un achat crée un paiement sortant; une vente crée un encaissement entrant. Les paiements partiels sont conservés séparément et mettent à jour `payment_status` (`unpaid`, `partial`, `paid`) ainsi que le solde de créance. Le serveur refuse tout montant supérieur au reste à payer. Les répétitions identiques retournent le paiement existant (`200`); une clé réutilisée avec un contenu différent retourne `409`.
+`POST payments` exige `Idempotency-Key`, un `amount` entier XOF positif, `method` (`cash`, `wave`, `orange_money`, `bank_transfer`, `other`) et une référence externe facultative. Un achat crée un paiement sortant; une vente crée un encaissement entrant. Un échange crée un encaissement (`in`) si le client doit un solde, ou un décaissement (`out`) si la boutique lui doit de l’argent. Les paiements partiels sont conservés séparément et mettent à jour `payment_status` (`unpaid`, `partial`, `paid`) ainsi que le solde de créance quand elle existe. Le serveur refuse tout montant supérieur au reste à payer. Les répétitions identiques retournent le paiement existant (`200`); une clé réutilisée avec un contenu différent retourne `409`.
 
 Les ventes retail et wholesale créent une créance avec montant original, solde restant et échéance facultative `due_at`. Chaque encaissement met à jour le solde; une créance clôturée passe à `paid`.
 
@@ -138,6 +168,6 @@ Les réponses de ressource sont enveloppées sous `data`. Les erreurs de validat
 
 ## Endpoints métier prévus
 
-Les échanges, remboursements, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
+Les remboursements, reçus, tableau de bord et journal d’audit ne sont pas encore implémentés.
 
 Le contrat OpenAPI reste à ajouter et valider; cette page décrit les routes réellement présentes à ce stade.

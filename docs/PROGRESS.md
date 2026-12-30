@@ -34,7 +34,7 @@
 - Vérification ciblée : `php artisan test --compact tests/Feature/DeviceImeiTest.php` passe (6 tests, 33 assertions); Pint passe; Larastan passe (0 erreur).
 - Réalisé sur `feature/inventory-management` : résumé du stock par variante/statut, historique filtrable, transferts atomiques entre boutiques membres du même tenant et ajustements `in_stock` ↔ `inspection` avec motif et snapshots de statut.
 - Vérification ciblée inventaire : 5 tests, 29 assertions; achats : 5 tests, 30 assertions; ventes retail : 4 tests, 27 assertions; ventes wholesale : 5 tests, 27 assertions; paiements/créances : 5 tests, 32 assertions. Suite backend complète passe (66 tests, 319 assertions); Pint passe; Larastan passe (0 erreur). `route:list --path=api/v1/shops` confirme 44 routes.
-- À faire : intégrer catalogue, appareils, IMEI et inventaire; ajouter achats et transactions.
+- À faire : poursuivre les fonctionnalités métier restantes, reçus, audit et statistiques.
 
 ## Phases 3 à 5
 
@@ -46,6 +46,10 @@
 - Réalisé sur `feature/wholesale-sales` : panier multi-appareils physiques pour revendeur, prix négociés par appareil, remises par ligne réservées aux rôles autorisés et confirmation atomique de toutes les sorties.
 - Réalisé sur `feature/payment-management` : paiements entrants/sortants, plusieurs règlements, idempotence, refus du dépassement du solde, statuts de paiement indépendants et créances avec échéance.
 - Vérification ciblée paiements/créances : 5 tests, 32 assertions; suite backend complète passe (66 tests, 319 assertions); Pint et Larastan passent.
-- À faire : échanges, remboursements/retours et annulation compensatoire.
+- Réalisé sur `feature/phone-exchange` : échanges multi-appareils dans les deux sens, calcul du complément XOF, créance client ou décaissement boutique, état d’entrée en stock/inspection, reprise d’un appareil déjà vendu sur son enregistrement existant, mouvements et idempotence.
+- Vérification ciblée échange : 7 tests, 46 assertions couvrant les deux sens du solde, l’équilibre, l’IMEI historisé, le rollback, l’idempotence et l’isolation client.
+- Vérification complète après échange : 73 tests, 365 assertions; Pint passe; Larastan passe (0 erreur); `route:list` montre 47 routes shop-scoped; `git diff --check` passe.
+- Intégration locale prévue après commit de `feature/phone-exchange`; aucun push distant.
+- À faire : remboursements/retours, annulation compensatoire, reçus et audit.
 
-Les phases 4 et 5 restent à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale et paiements/créances sont implémentés; échanges, remboursements, reçus, tableau de bord et intégration frontend restent à construire.
+Les phases 4 et 5 restent à commencer. Clients, fournisseurs, catalogue, suivi IMEI, transferts, ajustements, achats, ventes retail/wholesale, échanges et paiements/créances sont implémentés; remboursements, reçus, tableau de bord et intégration frontend restent à construire.

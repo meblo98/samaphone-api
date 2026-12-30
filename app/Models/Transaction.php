@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
-#[Fillable(['type', 'status', 'payment_status', 'counterparty_name', 'reference', 'subtotal_amount', 'discount_amount', 'total_amount', 'notes', 'occurred_at', 'confirmed_at'])]
+#[Fillable(['type', 'status', 'payment_status', 'counterparty_name', 'reference', 'subtotal_amount', 'discount_amount', 'incoming_amount', 'outgoing_amount', 'balance_direction', 'total_amount', 'notes', 'occurred_at', 'confirmed_at'])]
 class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
@@ -89,6 +89,8 @@ class Transaction extends Model
         return [
             'subtotal_amount' => 'integer',
             'discount_amount' => 'integer',
+            'incoming_amount' => 'integer',
+            'outgoing_amount' => 'integer',
             'total_amount' => 'integer',
             'occurred_at' => 'datetime',
             'confirmed_at' => 'datetime',

@@ -49,7 +49,11 @@ class RecordPayment
                     ]);
                 }
 
-                $direction = $lockedTransaction->type === 'purchase' ? 'out' : 'in';
+                $direction = match (true) {
+                    $lockedTransaction->type === 'purchase' => 'out',
+                    $lockedTransaction->type === 'exchange' && $lockedTransaction->balance_direction === 'shop_owes' => 'out',
+                    default => 'in',
+                };
                 $paidAmount = (int) $tenant->payments()
                     ->where('transaction_id', $lockedTransaction->getKey())
                     ->where('direction', $direction)
