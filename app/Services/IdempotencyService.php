@@ -14,6 +14,8 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class IdempotencyService
 {
+    public function __construct(private readonly ReceiptService $receiptService) {}
+
     /**
      * @param  array<string, mixed>  $payload
      * @param  Closure(): Transaction  $operation
@@ -39,6 +41,7 @@ class IdempotencyService
         try {
             return DB::transaction(function () use ($tenant, $shop, $actor, $keyHash, $requestHash, $operation, $relations): array {
                 $transaction = $operation();
+                $this->receiptService->issue($transaction);
                 $idempotencyRecord = $tenant->idempotencyKeys()->make([
                     'key_hash' => $keyHash,
                     'request_hash' => $requestHash,

@@ -30,6 +30,7 @@ tags:
   - name: Exchanges
   - name: Payments
   - name: Receivables
+  - name: Receipts
 paths:
   /health:
     get:
@@ -893,6 +894,28 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/transactions/{transaction}/receipt:
+    get:
+      tags: [Receipts]
+      operationId: getTransactionReceipt
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - name: transaction
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Reçu PDF privé d’une transaction confirmée
+          headers:
+            Cache-Control: { schema: { type: string } }
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   /shops/{shop}/receivables:
     get:

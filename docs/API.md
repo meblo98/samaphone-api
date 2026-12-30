@@ -1,6 +1,6 @@
 # API REST
 
-Toutes les routes publiques renvoient du JSON sous `/api/v1`. Les montants du domaine seront des entiers XOF. Les réponses utilisateur exposent des UUID publics; les identifiants SQL internes ne sont pas envoyés au navigateur.
+Les routes métier renvoient du JSON sous `/api/v1`, sauf le reçu PDF. Les montants du domaine sont des entiers XOF. Les réponses utilisateur exposent des UUID publics; les identifiants SQL internes ne sont pas envoyés au navigateur.
 
 ## Authentification
 
@@ -46,6 +46,14 @@ La devise est imposée à `XOF` côté serveur. Les listes paginent et bornent `
 | GET | `/shops/{shop}/audit-logs` | `audit.view` | Événements paginés, filtres `action`, `subject_type`, `date_from`, `date_to` |
 
 Le journal expose les confirmations de transactions et les paiements enregistrés. Les résumés contiennent le type d’événement et les montants utiles; ils n’incluent ni référence externe de paiement, ni IMEI, ni données d’identité client. Cette route est en lecture seule; la création des événements s’effectue dans la même transaction SQL que l’opération métier.
+
+## Reçus PDF
+
+| Méthode | Route | Permission shop | Résultat |
+| --- | --- | --- | --- |
+| GET | `/shops/{shop}/transactions/{transaction}/receipt` | `transactions.view` | Reçu PDF privé d’une transaction confirmée |
+
+Un reçu numéroté avec UUID public est émis dans la transaction SQL au moment de la confirmation. Il conserve un instantané du libellé des appareils, des IMEI actifs, des montants, de la boutique et de la contrepartie. Le PDF est rendu à la demande depuis cet instantané, sans mise en cache HTTP; seuls les membres autorisés à consulter les transactions de cette boutique peuvent le télécharger.
 
 ## Clients
 

@@ -44,6 +44,12 @@ class Shop extends Model
         return $this->hasMany(Device::class);
     }
 
+    /** @return HasMany<Receipt, $this> */
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(Receipt::class);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'public_id';
