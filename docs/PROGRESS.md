@@ -80,10 +80,17 @@
 - `route:list` confirme 50 routes shop-scoped; le contrat OpenAPI 3.1 parse, ses références et paramètres sont valides, et ses 55 opérations correspondent exactement aux 55 paires méthode/route API.
 - Dépendance `barryvdh/laravel-dompdf` 3.1.2 installée; intégrée dans `develop` par `ec03932` (commit de fonctionnalité `88844ed`); aucun push distant.
 
-L’interface frontend est implémentée dans le dépôt compagnon. Le parcours authentifié avec une API active reste à vérifier; les remboursements/retours, annulations compensatoires, invitations d’employés et modification des paramètres restent à construire côté API.
+L’interface frontend est implémentée dans le dépôt compagnon. Le parcours authentifié avec une API active reste à vérifier; remboursements, retours, invitations et paramètres de boutique sont développés sur des branches locales distinctes. Les annulations compensatoires et parcours réels MySQL restent à construire ou valider.
 
 ### Validation IMEI côté API
 
 - Réalisé sur `feature/imei-checksum` : règle Luhn serveur appliquée aux appareils, achats, échanges, remplacements d’identifiants et recherches IMEI exactes.
 - Les fixtures d’API utilisent désormais des IMEI avec checksum valide; des tests de rejet couvrent l’ingestion, l’achat, l’échange, le remplacement et la recherche. Le contrat OpenAPI décrit aussi le checksum.
 - Vérification ciblée : 20 tests, 128 assertions; suite complète : 84 tests, 438 assertions; Pint passe; PHPStan passe avec `--debug` (0 erreur). Le mode parallèle standard ne peut pas ouvrir son socket local dans le bac à sable. OpenAPI 3.1 parse avec 38 chemins.
+
+### Paramètres de boutique — en cours sur `feature/shop-settings`
+
+- Implémentation locale : coordonnées, contacts, NINEA/RCCM, préfixe de facture, garantie par défaut, moyens de paiement et texte du reçu; seuls les propriétaires/managers actifs peuvent modifier ces paramètres.
+- Les logos JPEG/PNG/WebP sont limités à 2 Mio et 2048 × 2048, stockés sur le disque privé et servis par une route autorisée. Les reçus futurs copient les paramètres dans leur instantané.
+- Vérification locale : Pest ciblé 4 tests et 36 assertions; suite complète 88 tests et 474 assertions; Pint passe; PHPStan `--debug` passe sans erreur; OpenAPI 3.1 parse avec 40 chemins et 60 opérations correspondant aux 60 routes API.
+- Le Dockerfile installe GD pour l’inclusion des logos dans DomPDF. GD manque au PHP local et le daemon Docker reste inaccessible; le PDF texte avec logo présent est vérifié, mais l’inclusion visuelle du logo reste à valider dans l’image Docker.

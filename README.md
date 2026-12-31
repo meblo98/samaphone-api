@@ -4,11 +4,11 @@ API Laravel 13 destinée au MVP de SamaPhone Pro, un outil de gestion pour vende
 
 ## État du projet
 
-Les fondations Laravel, Sanctum, Spatie Permission, Pest, Pint et Larastan sont installées. L’authentification SPA, l’isolation multi-tenant, les fiches clients/fournisseurs, le catalogue, le suivi IMEI, la gestion d’inventaire, les achats, les ventes retail/wholesale et les paiements/créances sont implémentés. Les échanges et remboursements restent en cours. Voir [docs/PROGRESS.md](docs/PROGRESS.md).
+Les fondations Laravel, Sanctum, Spatie Permission, Pest, Pint et Larastan sont installées. `develop` contient l’authentification SPA, l’isolation multi-tenant, le catalogue, l’inventaire, les achats, les ventes, les paiements, les échanges, l’audit et les reçus. Des branches locales distinctes poursuivent les retours, remboursements, invitations et paramètres de boutique; elles ne sont pas encore intégrées. Voir [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Développement local
 
-Pré requis : PHP 8.5+, Composer 2+, MySQL 8+ (ou SQLite pour le développement isolé).
+Pré requis : PHP 8.5+ avec extensions PDO, GD et ZIP, Composer 2+, MySQL 8+ (ou SQLite pour le développement isolé).
 
 ```bash
 composer install
@@ -18,7 +18,7 @@ php artisan migrate
 php artisan serve
 ```
 
-Pour utiliser MySQL, renseigner les variables `DB_*` du fichier `.env`. L’environnement de démonstration n’est pas une configuration de production.
+Pour utiliser MySQL, renseigner les variables `DB_*` du fichier `.env`. `SAMAPHONE_FRONTEND_URL` définit la base des liens d’invitation envoyés par e-mail. L’environnement de démonstration n’est pas une configuration de production.
 
 ## Vérifications
 
@@ -31,7 +31,7 @@ composer audit
 
 ## Branches
 
-`main` contient l’initialisation, `develop` sert d’intégration et les fonctionnalités sont développées dans des branches `feature/*` dédiées. Aucun dépôt distant n’est configuré.
+`main` contient l’initialisation, `develop` sert d’intégration et les fonctionnalités sont développées dans des branches `feature/*` dédiées. `origin` pointe vers `https://github.com/meblo98/samaphone-api`; les branches métier locales attendent l’accès GitHub en écriture.
 
 ## Documentation
 
