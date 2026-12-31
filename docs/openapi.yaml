@@ -16,6 +16,7 @@ security:
 tags:
   - name: Health
   - name: Auth
+  - name: Employee invitations
   - name: Shops
   - name: Dashboard
   - name: Audit logs
@@ -100,6 +101,33 @@ paths:
         '422': { description: Identifiants incorrects ou champs invalides }
         '429': { description: Limite de connexion dépassée }
 
+  /employee-invitations/accept:
+    post:
+      tags: [Employee invitations]
+      operationId: acceptEmployeeInvitation
+      security: []
+      description: >-
+        Le jeton reçu par e-mail est à usage unique et n’est jamais stocké en clair.
+        Les nouveaux employés fournissent un nom et un mot de passe; un compte existant
+        rejoint l’entreprise sans que ses identifiants soient modifiés.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, minLength: 64, maxLength: 64, writeOnly: true }
+                name: { type: string, minLength: 2, maxLength: 160 }
+                password: { type: string, minLength: 12, writeOnly: true }
+                password_confirmation: { type: string, writeOnly: true }
+      responses:
+        '200': { description: Compte existant ajouté aux boutiques ciblées, session ouverte, content: { application/json: { schema: { $ref: '#/components/schemas/UserResponse' } } } }
+        '201': { description: Compte créé, activé et session ouverte, content: { application/json: { schema: { $ref: '#/components/schemas/UserResponse' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { description: Limite d’acceptation dépassée }
+
   /auth/me:
     get:
       tags: [Auth]
@@ -178,7 +206,7 @@ paths:
         - $ref: '#/components/parameters/TenantId'
         - $ref: '#/components/parameters/ShopId'
         - { name: action, in: query, schema: { type: string, maxLength: 120 } }
-        - { name: subject_type, in: query, schema: { type: string, enum: [transaction, payment] } }
+        - { name: subject_type, in: query, schema: { type: string, enum: [transaction, payment, employee_invitation] } }
         - { name: date_from, in: query, schema: { type: string, format: date } }
         - { name: date_to, in: query, schema: { type: string, format: date } }
         - $ref: '#/components/parameters/PerPage'
@@ -221,6 +249,67 @@ paths:
         '201': { description: Client créé, content: { application/json: { schema: { $ref: '#/components/schemas/CustomerResponse' } } } }
         '422': { $ref: '#/components/responses/ValidationError' }
 
+  /shops/{shop}/employee-invitations:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+    get:
+      tags: [Employee invitations]
+      operationId: listEmployeeInvitations
+      parameters: [{ $ref: '#/components/parameters/PerPage' }]
+      responses:
+        '200': { description: Invitations de la boutique, content: { application/json: { schema: { $ref: '#/components/schemas/EmployeeInvitationCollection' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Employee invitations]
+      operationId: createEmployeeInvitation
+      description: >-
+        Seul un propriétaire actif peut inviter un rôle non propriétaire. Les boutiques
+        ajoutées doivent appartenir au tenant et être accessibles à l’invitant. Le lien
+        de retour d’e-mail vient de SAMAPHONE_FRONTEND_URL.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, role]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                role: { type: string, enum: [manager, seller, cashier, inventory-manager] }
+                shop_ids: { type: array, minItems: 1, maxItems: 20, uniqueItems: true, items: { type: string, format: uuid } }
+      responses:
+        '201': { description: Invitation créée et envoyée, content: { application/json: { schema: { $ref: '#/components/schemas/EmployeeInvitationResponse' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /shops/{shop}/employee-invitations/{invitation}/resend:
+    post:
+      tags: [Employee invitations]
+      operationId: resendEmployeeInvitation
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - { name: invitation, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Nouveau jeton créé et envoyé; l’ancien lien est invalidé }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /shops/{shop}/employee-invitations/{invitation}:
+    delete:
+      tags: [Employee invitations]
+      operationId: revokeEmployeeInvitation
+      parameters:
+        - $ref: '#/components/parameters/TenantId'
+        - $ref: '#/components/parameters/ShopId'
+        - { name: invitation, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Invitation révoquée et jeton invalidé }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /shops/{shop}/customers/{customer}:
     parameters:
       - $ref: '#/components/parameters/TenantId'
@@ -1025,6 +1114,24 @@ components:
       type: object
       properties:
         data: { $ref: '#/components/schemas/User' }
+    EmployeeInvitation:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        role: { type: string, enum: [manager, seller, cashier, inventory-manager] }
+        status: { type: string, enum: [pending, accepted, revoked, expired] }
+        shops: { type: array, items: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string } } } }
+        expires_at: { type: string, format: date-time }
+        sent_at: { type: [string, 'null'], format: date-time }
+        accepted_at: { type: [string, 'null'], format: date-time }
+        revoked_at: { type: [string, 'null'], format: date-time }
+    EmployeeInvitationResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/EmployeeInvitation' }
+    EmployeeInvitationCollection:
+      allOf: [{ $ref: '#/components/schemas/PaginatedCollection' }]
     Shop:
       type: object
       properties:

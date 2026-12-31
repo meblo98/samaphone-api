@@ -109,6 +109,12 @@ class Tenant extends Model
         return $this->hasMany(AuditLog::class);
     }
 
+    /** @return HasMany<EmployeeInvitation, $this> */
+    public function employeeInvitations(): HasMany
+    {
+        return $this->hasMany(EmployeeInvitation::class);
+    }
+
     /** @return HasMany<Receipt, $this> */
     public function receipts(): HasMany
     {

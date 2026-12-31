@@ -24,7 +24,7 @@ class AuditLogIndexRequest extends FormRequest
     {
         return [
             'action' => ['sometimes', 'string', 'max:120'],
-            'subject_type' => ['sometimes', 'in:transaction,payment'],
+            'subject_type' => ['sometimes', 'in:transaction,payment,employee_invitation'],
             'date_from' => ['sometimes', 'date'],
             'date_to' => ['sometimes', 'date', 'after_or_equal:date_from'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
