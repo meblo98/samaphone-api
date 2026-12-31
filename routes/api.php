@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PurchaseController;
 use App\Http\Controllers\Api\V1\ReceiptController;
 use App\Http\Controllers\Api\V1\ReceivableController;
+use App\Http\Controllers\Api\V1\RefundController;
 use App\Http\Controllers\Api\V1\RetailSaleController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\SupplierController;
@@ -126,6 +127,10 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/', [PaymentController::class, 'index'])->name('index');
             Route::post('/', [PaymentController::class, 'store'])->name('store');
         });
+
+        Route::post('/shops/{shop}/transactions/{transaction}/refunds', [RefundController::class, 'store'])
+            ->middleware('shop')
+            ->name('api.v1.shops.transactions.refunds.store');
 
         Route::middleware('shop')->prefix('/shops/{shop}/receivables')->name('api.v1.shops.receivables.')->group(function (): void {
             Route::get('/', [ReceivableController::class, 'index'])->name('index');

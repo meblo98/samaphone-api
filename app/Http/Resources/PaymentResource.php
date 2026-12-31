@@ -20,8 +20,10 @@ class PaymentResource extends JsonResource
             'id' => $this->public_id,
             'transaction_id' => $this->whenLoaded('transaction', fn () => $this->transaction->public_id),
             'direction' => $this->direction,
+            'kind' => $this->kind,
             'method' => $this->method,
             'amount' => $this->amount,
+            'refund_reason' => $this->refund_reason,
             'external_reference' => $this->external_reference,
             'paid_at' => $this->paid_at,
         ];

@@ -80,7 +80,14 @@
 - `route:list` confirme 50 routes shop-scoped; le contrat OpenAPI 3.1 parse, ses références et paramètres sont valides, et ses 55 opérations correspondent exactement aux 55 paires méthode/route API.
 - Dépendance `barryvdh/laravel-dompdf` 3.1.2 installée; intégrée dans `develop` par `ec03932` (commit de fonctionnalité `88844ed`); aucun push distant.
 
-L’interface frontend est implémentée dans le dépôt compagnon. Le parcours authentifié avec une API active reste à vérifier; les remboursements/retours, annulations compensatoires, invitations d’employés et modification des paramètres restent à construire côté API.
+L’interface frontend est implémentée dans le dépôt compagnon. Le parcours authentifié avec une API active reste à vérifier; retours et remboursements sont en cours sur des branches locales distinctes. Les invitations d’employés, les paramètres de boutique et les parcours réels MySQL restent à construire ou valider côté API.
+
+### Remboursements — en cours sur `feature/refund-management`
+
+- Implémentation locale : remboursements partiels ou complets en espèces, Wave déclaré, Orange Money déclaré, virement déclaré ou autre; décaissements historisés comme paiements sortants de type `refund`, raison obligatoire et idempotence.
+- La somme remboursée est plafonnée aux encaissements nets; les créances sont rouvertes du montant décaissé et le statut de paiement est recalculé. Seuls les propriétaires et managers actifs peuvent rembourser une vente confirmée.
+- Le tableau de bord expose les remboursements du jour et l’OpenAPI décrit le nouvel endpoint `POST /shops/{shop}/transactions/{transaction}/refunds`.
+- Vérification locale : Pest ciblé passe (5 tests, 38 assertions) et la suite complète passe (89 tests, 476 assertions); Pint passe; PHPStan `--debug` passe sans erreur; OpenAPI 3.1 parse avec 39 chemins et 56 opérations, dont `createRefund`.
 
 ### Validation IMEI côté API
 

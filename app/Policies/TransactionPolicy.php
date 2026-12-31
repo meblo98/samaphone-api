@@ -68,6 +68,14 @@ class TransactionPolicy
             && $user->can('payments.create');
     }
 
+    public function refundTransaction(User $user, Transaction $transaction, Shop $shop): bool
+    {
+        return $transaction->tenant_id === $shop->tenant_id
+            && $transaction->shop_id === $shop->getKey()
+            && $this->hasShopMembership($user, $shop)
+            && $user->can('payments.refund');
+    }
+
     public function viewReceivables(User $user, Shop $shop): bool
     {
         return $this->hasShopMembership($user, $shop) && $user->can('receivables.view');

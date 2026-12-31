@@ -29,6 +29,7 @@ tags:
   - name: Wholesale sales
   - name: Exchanges
   - name: Payments
+  - name: Refunds
   - name: Receivables
   - name: Receipts
 paths:
@@ -895,6 +896,43 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationError' }
 
+  /shops/{shop}/transactions/{transaction}/refunds:
+    parameters:
+      - $ref: '#/components/parameters/TenantId'
+      - $ref: '#/components/parameters/ShopId'
+      - name: transaction
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Refunds]
+      operationId: createRefund
+      description: >-
+        Enregistre un décaissement déclaré pour une vente retail ou wholesale
+        confirmée. Wave, Orange Money et le virement sont consignés sans appel
+        à un opérateur de paiement. Le montant cumulé ne peut dépasser les
+        sommes encaissées nettes. Une créance est rouverte du montant remboursé.
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount, method, reason]
+              properties:
+                amount: { type: integer, minimum: 1, maximum: 100000000000 }
+                method: { type: string, enum: [cash, wave, orange_money, bank_transfer, other] }
+                reason: { type: string, minLength: 3, maxLength: 500 }
+                external_reference: { type: [string, 'null'], maxLength: 160 }
+      responses:
+        '201': { description: Décaissement enregistré, content: { application/json: { schema: { $ref: '#/components/schemas/PaymentResponse' } } } }
+        '200': { description: Retry idempotent }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
   /shops/{shop}/transactions/{transaction}/receipt:
     get:
       tags: [Receipts]
@@ -1054,6 +1092,7 @@ components:
                 sales_count: { type: integer, minimum: 0 }
                 devices_in_stock: { type: integer, minimum: 0 }
                 receivables_xof: { $ref: '#/components/schemas/XofAmount' }
+                refunds_xof: { $ref: '#/components/schemas/XofAmount' }
             recent_transactions:
               type: array
               maxItems: 8
@@ -1238,10 +1277,16 @@ components:
         id: { type: string, format: uuid }
         transaction_id: { type: string, format: uuid }
         direction: { type: string, enum: [in, out] }
+        kind: { type: string, enum: [settlement, refund] }
         method: { type: string, enum: [cash, wave, orange_money, bank_transfer, other] }
         amount: { $ref: '#/components/schemas/XofAmount' }
+        refund_reason: { type: [string, 'null'], maxLength: 500 }
         external_reference: { type: [string, 'null'] }
         paid_at: { type: string, format: date-time }
+    PaymentResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/Payment' }
     Receivable:
       type: object
       properties:
