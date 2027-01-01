@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 
-#[Fillable(['direction', 'method', 'amount', 'external_reference', 'idempotency_key_hash', 'request_hash', 'paid_at'])]
+#[Fillable(['direction', 'kind', 'method', 'amount', 'refund_reason', 'external_reference', 'idempotency_key_hash', 'request_hash', 'paid_at'])]
 class Payment extends Model
 {
     /** @use HasFactory<PaymentFactory> */

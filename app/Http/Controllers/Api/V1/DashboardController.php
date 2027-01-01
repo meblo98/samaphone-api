@@ -42,6 +42,11 @@ class DashboardController extends Controller
             ->where('shop_id', $shop->getKey())
             ->where('status', 'open')
             ->sum('outstanding_amount');
+        $refundsAmount = (int) $tenant->payments()
+            ->where('shop_id', $shop->getKey())
+            ->where('kind', 'refund')
+            ->whereBetween('paid_at', [$startOfDay, $endOfDay])
+            ->sum('amount');
 
         $recentTransactions = $tenant->transactions()
             ->where('shop_id', $shop->getKey())
@@ -76,6 +81,7 @@ class DashboardController extends Controller
                     'sales_count' => $salesCount,
                     'devices_in_stock' => $devicesInStock,
                     'receivables_xof' => $openReceivables,
+                    'refunds_xof' => $refundsAmount,
                 ],
                 'recent_transactions' => $recentTransactions,
             ],

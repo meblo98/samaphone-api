@@ -67,6 +67,7 @@ class RecordPayment
 
                 $payment = $tenant->payments()->make([
                     'direction' => $direction,
+                    'kind' => 'settlement',
                     'method' => $attributes['method'],
                     'amount' => $attributes['amount'],
                     'external_reference' => $attributes['external_reference'] ?? null,
