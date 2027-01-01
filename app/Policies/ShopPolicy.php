@@ -65,6 +65,11 @@ class ShopPolicy
             && $user->can('shops.manage');
     }
 
+    public function manageTeam(User $user, Shop $shop): bool
+    {
+        return $this->view($user, $shop) && $user->can('team.manage');
+    }
+
     /**
      * Determine whether the user can delete the model.
      */

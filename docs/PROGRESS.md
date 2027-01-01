@@ -80,10 +80,16 @@
 - `route:list` confirme 50 routes shop-scoped; le contrat OpenAPI 3.1 parse, ses références et paramètres sont valides, et ses 55 opérations correspondent exactement aux 55 paires méthode/route API.
 - Dépendance `barryvdh/laravel-dompdf` 3.1.2 installée; intégrée dans `develop` par `ec03932` (commit de fonctionnalité `88844ed`); aucun push distant.
 
-L’interface frontend est implémentée dans le dépôt compagnon. Le parcours authentifié avec une API active reste à vérifier; les remboursements/retours, annulations compensatoires, invitations d’employés et modification des paramètres restent à construire côté API.
+L’interface frontend est implémentée dans le dépôt compagnon. Le parcours authentifié avec une API active reste à vérifier; remboursements, retours et invitations d’employés sont développés sur des branches locales distinctes. Les annulations compensatoires, paramètres de boutique et parcours réels MySQL restent à construire ou valider.
 
 ### Validation IMEI côté API
 
 - Réalisé sur `feature/imei-checksum` : règle Luhn serveur appliquée aux appareils, achats, échanges, remplacements d’identifiants et recherches IMEI exactes.
 - Les fixtures d’API utilisent désormais des IMEI avec checksum valide; des tests de rejet couvrent l’ingestion, l’achat, l’échange, le remplacement et la recherche. Le contrat OpenAPI décrit aussi le checksum.
 - Vérification ciblée : 20 tests, 128 assertions; suite complète : 84 tests, 438 assertions; Pint passe; PHPStan passe avec `--debug` (0 erreur). Le mode parallèle standard ne peut pas ouvrir son socket local dans le bac à sable. OpenAPI 3.1 parse avec 38 chemins.
+
+### Invitations d’employés — en cours sur `feature/employee-invitations`
+
+- Implémentation locale : invitation e-mail vers une ou plusieurs boutiques du tenant; rôle `owner` exclu; seul un propriétaire actif peut inviter. Le jeton est haché en SHA-256, expire après sept jours, est à usage unique; renvoi et révocation invalidant l’ancien jeton.
+- L’acceptation crée un compte ou rattache un compte existant sans modifier son mot de passe, active les adhésions, attribue le rôle précis par boutique, ouvre une session SPA Sanctum et journalise l’opération sans exposer le jeton.
+- `SAMAPHONE_FRONTEND_URL` configure le lien envoyé. Vérification locale : 5 tests ciblés, 77 assertions; suite complète 89 tests, 515 assertions; Pint passe; PHPStan `--debug` passe sans erreur; OpenAPI 3.1 parse avec 42 chemins et ses 60 opérations correspondent aux 60 routes API.

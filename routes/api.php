@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AcceptEmployeeInvitationController;
 use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\EmployeeInvitationController;
 use App\Http\Controllers\Api\V1\ExchangeController;
 use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\PaymentController;
@@ -29,6 +31,9 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/auth/login', [AuthController::class, 'login'])
         ->middleware('throttle:login')
         ->name('api.v1.auth.login');
+    Route::post('/employee-invitations/accept', AcceptEmployeeInvitationController::class)
+        ->middleware('throttle:10,1')
+        ->name('api.v1.employee-invitations.accept');
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/auth/me', [AuthController::class, 'me'])->name('api.v1.auth.me');
@@ -56,6 +61,13 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/', [CustomerController::class, 'store'])->name('store');
             Route::get('/{customer}', [CustomerController::class, 'show'])->name('show');
             Route::patch('/{customer}', [CustomerController::class, 'update'])->name('update');
+        });
+
+        Route::middleware('shop')->prefix('/shops/{shop}/employee-invitations')->name('api.v1.shops.employee-invitations.')->group(function (): void {
+            Route::get('/', [EmployeeInvitationController::class, 'index'])->name('index');
+            Route::post('/', [EmployeeInvitationController::class, 'store'])->name('store');
+            Route::post('/{invitation}/resend', [EmployeeInvitationController::class, 'resend'])->name('resend');
+            Route::delete('/{invitation}', [EmployeeInvitationController::class, 'destroy'])->name('destroy');
         });
 
         Route::middleware('shop')->prefix('/shops/{shop}/suppliers')->name('api.v1.shops.suppliers.')->group(function (): void {

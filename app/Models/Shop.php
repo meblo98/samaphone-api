@@ -50,6 +50,12 @@ class Shop extends Model
         return $this->hasMany(Receipt::class);
     }
 
+    /** @return BelongsToMany<EmployeeInvitation, $this> */
+    public function employeeInvitations(): BelongsToMany
+    {
+        return $this->belongsToMany(EmployeeInvitation::class, 'employee_invitation_shops')->withTimestamps();
+    }
+
     public function getRouteKeyName(): string
     {
         return 'public_id';
