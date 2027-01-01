@@ -68,7 +68,7 @@ class ReceiptService
         } elseif ($transaction->supplier_id !== null) {
             $counterpartyName = $transaction->supplier->name;
         }
-        $receiptNumber = 'SMP-'.$occurredAt->format('Ymd').'-'.Str::upper(Str::random(8));
+        $receiptNumber = ($shop->invoice_prefix ?: 'SMP').'-'.$occurredAt->format('Ymd').'-'.Str::upper(Str::random(8));
         $issuedAt = now();
         $receipt = $transaction->receipt()->make([
             'receipt_number' => $receiptNumber,
@@ -80,6 +80,16 @@ class ReceiptService
                     'address' => $shop->address,
                     'currency' => $shop->currency,
                     'timezone' => $shop->timezone,
+                    'contact_phone' => $shop->contact_phone,
+                    'whatsapp' => $shop->whatsapp,
+                    'email' => $shop->email,
+                    'ninea' => $shop->ninea,
+                    'rccm' => $shop->rccm,
+                    'logo_path' => $shop->logo_path,
+                    'default_warranty_months' => $shop->default_warranty_months,
+                    'payment_methods' => $shop->payment_methods ?? ['cash'],
+                    'receipt_footer' => $shop->receipt_footer,
+                    'receipt_show_contact' => $shop->receipt_show_contact,
                 ],
                 'counterparty' => [
                     'type' => $transaction->customer_id !== null ? 'client' : ($transaction->supplier_id !== null ? 'fournisseur' : 'tiers'),

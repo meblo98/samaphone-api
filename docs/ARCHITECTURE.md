@@ -15,4 +15,8 @@ Routes versionnées → middleware d’authentification et contexte tenant → F
 
 Le serveur déduit le tenant et les boutiques autorisées à partir des memberships de l’utilisateur. Les identifiants publics sont opaques quand une ressource est exposée. L’API ne traite pas un `tenant_id` client comme une autorisation.
 
+## Paramètres de boutique et reçus
+
+Les coordonnées, identifiants commerciaux, moyens de paiement, préfixe de facture et valeurs de reçu sont modifiables par un propriétaire ou un manager de la boutique. Les logos acceptent uniquement JPEG, PNG ou WebP jusqu’à 2 Mio, sont stockés sur le disque privé et servis par une route autorisée. Les reçus émis prennent un instantané des paramètres; une modification ultérieure ne réécrit pas un reçu déjà émis.
+
 Voir [ADR 0001](adr/0001-stack-et-isolation.md) pour les décisions initiales. Les composants métier sont encore en construction.

@@ -36,6 +36,13 @@
         'exchange' => 'Reçu d’échange',
     ];
     $directionLabels = ['in' => 'Reçu par la boutique', 'out' => 'Remis au client'];
+    $paymentMethodLabels = [
+        'cash' => 'Espèces',
+        'wave' => 'Wave',
+        'orange_money' => 'Orange Money',
+        'bank_transfer' => 'Virement',
+        'other' => 'Autre',
+    ];
     $occurredAt = \Illuminate\Support\Carbon::parse($transaction['occurred_at'])
         ->setTimezone($shop['timezone'] ?? 'Africa/Dakar')
         ->format('d/m/Y H:i');
@@ -43,8 +50,19 @@
 <div class="header">
     <table class="row"><tr>
         <td>
+            @if (! empty($shop['logo_path']))
+                @php $logoFile = \Illuminate\Support\Facades\Storage::disk('local')->path($shop['logo_path']); @endphp
+                @if (extension_loaded('gd') && is_file($logoFile))<img src="{{ $logoFile }}" alt="Logo {{ $shop['name'] }}" style="max-height: 56px; max-width: 160px; margin-bottom: 8px;">@endif
+            @endif
             <h1>{{ $shop['name'] }}</h1>
             @if (! empty($shop['address']))<p>{{ $shop['address'] }}</p>@endif
+            @if (! empty($shop['ninea']))<p>NINEA : {{ $shop['ninea'] }}</p>@endif
+            @if (! empty($shop['rccm']))<p>RCCM : {{ $shop['rccm'] }}</p>@endif
+            @if ($shop['receipt_show_contact'] ?? true)
+                @if (! empty($shop['contact_phone']))<p>{{ $shop['contact_phone'] }}</p>@endif
+                @if (! empty($shop['whatsapp']))<p>WhatsApp : {{ $shop['whatsapp'] }}</p>@endif
+                @if (! empty($shop['email']))<p>{{ $shop['email'] }}</p>@endif
+            @endif
         </td>
         <td class="amount">
             <strong>{{ $typeLabels[$transaction['type']] ?? 'Reçu de transaction' }}</strong>
@@ -98,6 +116,9 @@
 <div class="footer">
     <p>Document généré le {{ \Illuminate\Support\Carbon::parse($snapshot['issued_at'])->setTimezone($shop['timezone'] ?? 'Africa/Dakar')->format('d/m/Y H:i') }}.</p>
     <p>Document de transaction; les règlements enregistrés sont consultables séparément.</p>
+    @if (($shop['default_warranty_months'] ?? 0) > 0)<p>Garantie par défaut : {{ $shop['default_warranty_months'] }} mois.</p>@endif
+    @if (! empty($shop['receipt_footer']))<p>{{ $shop['receipt_footer'] }}</p>@endif
+    @if (! empty($shop['payment_methods']))<p>Moyens de paiement acceptés : {{ collect($shop['payment_methods'])->map(fn ($method) => $paymentMethodLabels[$method] ?? $method)->join(', ') }}.</p>@endif
     <p>Les montants sont indiqués en {{ $currency }}.</p>
 </div>
 </body>

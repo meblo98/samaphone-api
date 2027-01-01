@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\ReceiptController;
 use App\Http\Controllers\Api\V1\ReceivableController;
 use App\Http\Controllers\Api\V1\RetailSaleController;
 use App\Http\Controllers\Api\V1\ShopController;
+use App\Http\Controllers\Api\V1\ShopSettingsController;
 use App\Http\Controllers\Api\V1\SupplierController;
 use App\Http\Controllers\Api\V1\WholesaleSaleController;
 use Illuminate\Support\Facades\Route;
@@ -41,6 +42,13 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/shops/{shop}', [ShopController::class, 'show'])
             ->middleware('shop')
             ->name('api.v1.shops.show');
+        Route::middleware('shop')->prefix('/shops/{shop}/settings')->name('api.v1.shops.settings.')->group(function (): void {
+            Route::get('/', [ShopSettingsController::class, 'show'])->name('show');
+            Route::patch('/', [ShopSettingsController::class, 'update'])->name('update');
+            Route::get('/logo', [ShopSettingsController::class, 'logo'])->name('logo');
+            Route::post('/logo', [ShopSettingsController::class, 'uploadLogo'])->name('logo.upload');
+            Route::delete('/logo', [ShopSettingsController::class, 'removeLogo'])->name('logo.remove');
+        });
         Route::get('/shops/{shop}/dashboard', DashboardController::class)
             ->middleware('shop')
             ->name('api.v1.shops.dashboard');

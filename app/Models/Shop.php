@@ -11,7 +11,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'address', 'timezone', 'currency'])]
+#[Fillable([
+    'name', 'address', 'timezone', 'currency', 'contact_phone', 'whatsapp', 'email', 'ninea', 'rccm', 'logo_path',
+    'invoice_prefix', 'default_warranty_months', 'payment_methods', 'receipt_footer', 'receipt_show_contact',
+])]
 class Shop extends Model
 {
     /** @use HasFactory<ShopFactory> */
@@ -59,6 +62,9 @@ class Shop extends Model
     {
         return [
             'is_active' => 'boolean',
+            'default_warranty_months' => 'integer',
+            'payment_methods' => 'array',
+            'receipt_show_contact' => 'boolean',
         ];
     }
 }
